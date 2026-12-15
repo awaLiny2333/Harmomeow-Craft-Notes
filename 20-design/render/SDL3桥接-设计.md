@@ -4,7 +4,7 @@
 > 现支持窗口 = **MC 1.6.x – 26.4**（本文只覆盖 ≥26.3 的 SDL3 路径）。
 > 关联：[`../../00-current/版本支持边界.md`](../../00-current/版本支持边界.md)「26.3-rc1」、
 > [`../../90-archive/自研收编-总览与交接.md`](../../90-archive/自研收编-总览与交接.md) 候选 D、[`GLFW净室桥-设计.md`](GLFW净室桥-设计.md)。
-> 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md §5 第 8 条](../../00-current/现状基线.md)。
+> 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md §5 第 8、31 条](../../00-current/现状基线.md)。
 
 ## 0. 结论先行
 
@@ -136,17 +136,39 @@
 - 修：无 thunk 时**回落到输入环**（`if (isUseStackQueueCall || invokeX == NULL) ring else invokeX`），≤26.2 路径不变。
 - SDL 侧：`OHOS_PumpEvents` drain 该环 → `SDL_SendKeyboardKey/MouseMotion/MouseButton/MouseWheel/KeyboardText`（GLFW→SDL scancode 全表映射）。
 
-### 7.2 鼠标垂直偏移（★ 真根因，务必保留）
+### 7.2 鼠标垂直偏移（2026-09-11 首次修复；现行 2026-12-15 见 §7.4）
+> **历史记录（2026-09-11）⤵** 以下定位与修法针对当时的 26.3；其中启动尺寸修法依赖已删除的 `MeowLauncher`/`cacio`，2026-10-01 后失效。**现行根因与修法见 §7.4（2026-12-15）**，不要再按本节第 1 条接。
 - 现象：hover/点击**都**随 y 偏移（≈ +20px@y260、+40px@y455，底面 56px 够不到），**与窗口顶栏相关、resize 后变化**；GLFW 路径（≤26.2）**无**此问题。
 - 根因：MC 鼠标映射 `getScaledYPos = y × guiScaledHeight / **getScreenHeight()**`；26.3 的 `Window.height` **取自启动参数 `--height`**，且**只有 `SDL_EVENT_WINDOW_RESIZED` 会更新它**。我们用 `GameLauncher` **硬编码** `width/height = WINDOW_DEFAULT (1280×720)` → `Window.height=720`，而真实客户区/framebuffer 是 **664**（顶栏占 56）→ 比例错 720/664，底面需 raw>664 → 够不到。
 - **GLFW 路径为何没事**：我们的 stub 会 `internalWindowSizeChanged(664)` → `Window.onResize(664)` 把 `Window.height` 刷成真实值；SDL 路径没有任何东西推这个事件。
-- 修（**保留顶栏/窗口模式**）：
+- 修（**保留顶栏/窗口模式**；2026-09-11 历史）：
   1. **启动参数用真实客户区尺寸**：`GameWindow` 等首个 `onSurfaceChanged`（拿到 664）再启动；`launchGame(ctx, …, w, h)` → `glfwstub.*`/`cacio.managed.screensize` 用 664。⇒ MC `Window.height` = 664 = framebuffer。
   2. **`OHOS_SyncSurfaceSize` 按序发事件**：在改 `window->w` **之前** `SDL_SendWindowEvent(RESIZED, …)`（SDL 遇到"尺寸与 `window->w` 相等"会**丢弃** → 之前静默无效），并同时发 `PIXEL_SIZE_CHANGED`。⇒ 运行时 resize 也同步。
+- **第 1 条后来失效**：Fabric 在 `e022f6d` 起不再经旧 Java `MeowLauncher`，`337f3c6` 删除 MeowLauncher、`f22a138` 清理 `cacio`；启动期无人再把真实尺寸送进 `Window`，26.3/26.4 的启动鼠标错位回归，直到 2026-12-15 在 SDL 驱动层补首帧事件（§7.4）。
 - ✗ 走过的弯路（勿重蹈）：给 y 加常量 56 / 换 `sendAbsCursor` / 关 native filter —— 都治标。**关 filter 还导致"鼠标采样率恒 0"**（`meow_rate_tick` 只在 filter 与 grab overlay 里 tick）。
 
 ### 7.3 文本乱码（§8 已归因并修复）
 - **文本乱码**：按一个键出现 `a<?>][`（`<?>`=U+FFFD）且疑似重复。我们发出的码点是干净的（97/110/30340）。**根因已在 §8.1 定位**（`SDL_UCS4ToUTF8` 未 NUL 终止 + `MeowSendChar` 双发 `TEXT_INPUT`）并修复，**§8.3 实机验证无乱码**。
+
+### 7.4 窗口启动尺寸与 resize EGL 表面（2026-12-15 根修；用户实机 26.4 + 26.3 通过）
+
+两个独立缺陷，都根修在 SDL `ohos` 驱动，**按“是否走 SDL”生效，不按原版/Fabric/Forge/NeoForge 或有没有 mod 分流**。实机验收面为 26.4 Fabric 与 26.3 Fabric（OpenGL）；其它 SDL 形态走同一代码路径。
+
+#### ① 启动后鼠标错位
+- **现行根因**：MC 的 `Window.width/height`（非 framebuffer）是鼠标映射 `getScaledX/YPos` 的分母，只由启动数据与 `SDL_EVENT_WINDOW_RESIZED` 更新。SDL 路径上 `GameWindow` 确实等到首个 `onSurfaceChanged` 并传给 `MinecraftLauncher`，但当前启动器在 SDL 上只把这些值写成无消费者的 `glfwstub.*`；真正的旧消费者 `MeowLauncher`（读 `cacio.managed.screensize`、写 `options.txt overrideWidth/Height`）在 Fabric 于 `e022f6d` 不再经过它、`337f3c6` 删除、`f22a138` 清掉 cacio 之后彻底消失。新 SDL 窗口创建时 `window->w/h` 就已经是真实客户区，首帧 `window->w/h == bridge size`，旧逻辑不会发事件，于是 MC 的 `Window` 停在启动数据：26.4 `options.txt` 是 `0/0` → `Main` 默认 **854×480**；26.3 还留着旧启动器写的 **640×332** override。手动拉伸触发 518 后才把 `Window` 刷成真实尺寸，所以“拉一下就对”。**这也是 2026-09-11 的修法后来失效的回归**（§7.2 第 1 条历史）。
+- **修法**：`OHOS_SyncSurfaceSize` 对每个 SDL 窗口在其首次 pump 强制补发一次真实客户区尺寸的 `SDL_EVENT_WINDOW_RESIZED`。为绕过 SDL “尺寸等于当前 `window->w/h` 就丢弃”的判断，若当前值恰好相等，先临时把它改成一像素差，再走正常 `SDL_SendWindowEvent`，让 SDL 在分发前应用真实尺寸；随后显式补 `PIXEL_SIZE_CHANGED`（自动 519 通常已生成）并把 `window->w/h`/`pending` 钉死，`SDL_WindowData.initial_resize_announced` 保证每个窗口只做一次。**不写用户 `options.txt`**，所以旧 override 也会被压回真实客户区；新窗口（包括后续探测窗）同样自动覆盖。
+- **为何不采用 `--width/--height` 方案**：`options.txt` 的 `overrideWidth/Height` 非零时 MC 优先使用 options，单靠启动参数救不回 26.3 的旧值；而且要在启动器按加载器/版本判断谁能用 SDL。事件法在驱动层一次解决，且和运行时 resize 走同一条已验证的路径。
+
+#### ② 窗口 resize 后画面错位（黑带/内容缩在底部）
+- **现行根因**：518/519 都正常送达，MC 26.4 更新了 `Window.framebuffer`、`GpuSurface.configure` 的 swapchain 和渲染目标都已经是新尺寸；但 `OHOS_EnsureEGLSurface` 只创建一个共享 `EGLSurface`，`OHOS_SyncSurfaceSize` 仅改 `OHNativeWindow` 的 `SET_BUFFER_GEOMETRY`。EGL 没有“resize 现有 window surface”的 API，默认 framebuffer 仍固定在创建尺寸。`GlCommandEncoder.presentTexture` 把新的小纹理 blit 到旧的大默认 framebuffer 底部，合成器再把旧大 buffer 缩到新窗口 ⇒ 上方黑带、游戏画面在底部（2026-12-15 截图即此形态）。不是 26.4 事件处理/渲染管线新回归，SDL 驱动一直如此，只是之前窗口 resize 路径未真正验收。
+- **修法**：共享 surface 记录创建尺寸；`OHOS_SharedEGLSurfaceNeedsResize(window)` 检出真实尺寸变化后，在 MC `GlSurface.configure` 的预渲染 `SDL_GL_SetSwapInterval` 钩子调用 `OHOS_RebuildSharedEGLSurface`：`GALLIUM_THREAD` 开启时先 `glFinish` 排空异步队列 → 释放 current → 销毁旧 surface → 用同一 `OHNativeWindow` 新建 → 恢复原 EGL context/swap interval → 更新所有窗口的 `egl_surface`；`SwapWindow` 做兜底（当前帧已用旧 buffer 呈现时，保证下一帧正确）。**不在 `OHOS_SyncSurfaceSize` 的事件泵里销毁**，避免旧注释里“帧中拆 surface 导致画面冻结”的风险。
+- **调试留痕**（SDL 日志，stderr）：启动补事件会打印 `ohos: initial window resize announcement <w>x<h> (window <id>)`；重建成功会打印 `ohos: shared EGL surface rebuilt <old> -> <new>`，重建失败/无法释放/无法恢复均是 `SDL_LogWarn`。
+
+#### 构建 / 验收（2026-12-15）
+- 重建 `libSDL3.so`：sha256 `9d6f5759f55d5a2291e9e3b8c28d76323a2632589907c6dd2ee1fd46a39ac72d`，2,041,728 B；已装入 `meowjre`/`meowjrelegacy` 两个 HSP 并重做 entry HAP。
+- 本机 `/usr/bin/grep` 是 toybox，旧构建脚本末尾的二进制 `grep -a` 校验会假失败；`build_sdl_meow.sh` 已改为 Python bytes 检查（产物本身与 driver 字符串均已验证）。
+- 用户实机验收：26.4 Fabric / 26.3 Fabric（OpenGL）启动不拉伸即鼠标对准；缩小/放大/连续拖动无黑带且画面铺满；F11 全屏进出无回归。JNA 与 26.4 的 SPV 启动条件不受影响。
+- 权威现状见 [`../../00-current/现状基线.md`](../../00-current/现状基线.md) §5 第 31 条；构建/安装记录见 [`../../../Harmomeow-Craft-Launcher/tools/sdl/README.md`](../../../Harmomeow-Craft-Launcher/tools/sdl/README.md)。
 
 ## 8. 理论研究结论：文本乱码 + 鼠标锁定（2026-09-11，3 子 agent，纯静态）
 

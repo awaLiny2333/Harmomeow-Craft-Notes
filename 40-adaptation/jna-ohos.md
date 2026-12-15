@@ -44,7 +44,8 @@ UnsatisfiedLinkError: .../natives/jna<random>.tmp:
   `b8f4c4e8d650cb8625ebc0a0211ec5c57c80cfa8f93a761f55c6dff1be3bd854`（145,024 B；69 个
   `Java_com_sun_jna_*` 导出；`DT_NEEDED` 仅 `libc.so`）。详见主仓 `tools/jna/README.md`。
 - **随包件已换为配方产物**：2026-12-15 已替换 `libs/meowlwjgls/libs/arm64-v8a/libjnidispatch.so`、
-  同步 `natives.manifest` 并重做两个 JRE HSP。**换装后的 26.4 复验待用户确认**（状态见
+  同步 `natives.manifest` 并重做两个 JRE HSP。**换装后的 26.4 已于 2026-12-15 启动到标题界面并通过窗口/鼠标交互实测**
+  （本次 SDL 窗口修复验证；状态见
   [`../00-current/现状基线.md`](../00-current/现状基线.md) §5 第 13 条）。此前的 26.4 首次启动/进世界
   验证用的是 2026-09-09 PoC（`7f7ce2ea…`，170,264 B），现留档。
 - 历史完整 PoC 配方（源码 tag、对象、当时的 SDK/工具链命令）见

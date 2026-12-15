@@ -4,10 +4,11 @@
 > 支持窗口 **MC 1.6.x – 26.4**（1.6.1–26.4 release；26.4 由 2026-12-15 用户实机验证，Fabric Loader 0.20.1）。新增自编件：legacy LWJGL2（`liblwjgl.so`，1.6.x–1.12.2）、
 > `libgl4es.so`（≤1.16）、`libSDL3.so` + `libshaderc.so` + `libspirv-cross.so`（≥26.3）、`liblwjgl_tinyfd.so`、legacy oshi 1.1。
 > **2026-12-15（26.4 适配）**：JNA native `libjnidispatch.so` 复归随包（13 个组件之一；MC 26.4 启动期硬加载 JNA），当日由 `tools/jna` 重建并替换（JNA 5.15.0 + 自带 libffi 3.4.4）；`libshaderc.so` 强制导出 SPIRV-Tools C API 全量 68 个 `spv*`（26.4 SPV 校验）。
+> **2026-12-15（窗口修复）**：`libSDL3.so` 同日重编，修 26.3/26.4 SDL 路径启动鼠标错位与窗口 resize 后画面错位；sha256 `9d6f5759…`、2,041,728 B（详见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §5 第 31 条）；JNA/SPV 件未变。
 > LWJGL 现代**单代 3.4.3**（2026-09-14 由「两代并存 3.3.3 + 3.4.3」收敛；服务 1.13–1.21.x 与 ≥1.22，缺失成员靠 5 个 3.4.x 兼容 shim）+ OpenAL Soft **1.24.3**（`ALC_SOFT_system_events`）+ LWJGL core 链 **libffi 3.8.0**。
 > **范围**：除用户游戏文件夹（stuffs/.minecraft）外的全部随包/自研资产。
 > **2026-09-30 补 §4.2**：把**从网络下载的产物**（随包 ASM 9.9.1 ×5 / 重建的 extras tar / 取证的 6 份 Forge installer）逐条记 **URL + 日期 + 官方 sha1 + 实测 sha256 + 落盘 + 是否随包 + 校验方式**（照 URL 可重下逐字节复核）。
-> 依据：本目录 digest（**v47**）/ 逐 so 名录、`../20-design/`、`../40-adaptation/`、历次实机验证日志。口径见 §1。
+> 依据：本目录 digest（**v48**）/ 逐 so 名录、`../20-design/`、`../40-adaptation/`、历次实机验证日志。口径见 §1。
 > **血统声明**：Pojav / Amethyst / HOML-HomoLauncher **血统已全部清除**；`ref/PojavLauncher_iOS`、`ref/Amethyst-Android` 仅作**工作区外部参照**，不入仓库、不随包。
 
 ## 1. 分级口径
@@ -76,7 +77,7 @@
 | **libgl4es.so** | `tools/gl4es/build_gl4es_meow.sh` + `gl4es_ohos.toolchain.cmake` | 上游 v1.1.7 → OHOS 交叉编（`NOX11/NOEGL/NO_INIT_CONSTRUCTOR`；`libGL.so.1`→`libgl4es.so`）→ 断言固定管线与 dlsym 导出、`DT_NEEDED` 仅 libc | 上游 **ptitSeb/gl4es v1.1.7**（MIT） |
 | **libSDL3.so** | `tools/sdl/build_sdl_meow.sh` + `patch_sdl_ohos.py` | SDL fork `release-3.4.14` + 自研 `ohos` 视频/鼠标驱动（接入桥共享状态块）OHOS clang/CMake → 断言驱动/导出 | 上游 **libsdl-org/SDL release-3.4.14**（Zlib） |
 | **libshaderc.so / libspirv-cross.so** | `tools/shaderc/build_shaderc_meow.sh` | 钉修订的 shaderc/glslang/SPIRV-Tools/SPIRV-Headers/SPIRV-Cross → OHOS clang/CMake（依赖静态并入；26.4 起 shaderc 链接加 `-Wl,--undefined=…` 强制导出 15 个 SPIRV-Tools C API 符号，导出 68 个 `spv*`）→ strip | 上游 **google/shaderc @2c8cae7**、**KhronosGroup/SPIRV-Cross @6c09849**（Apache-2.0） |
-| **libjnidispatch.so** | `tools/jna/build_jna_meow.sh` + `rebuild_for_meowcraft.sh`（**当前随包件即 2026-12-15 配方产物**，已替换 2026-09-09 PoC） | JNA 5.15.0 源码 + JNA 自带 libffi 3.4.4 → OHOS clang 直编（native ABI 7.0.2，仅链 `libc.so`）；JNI 常量头由 `gen_headers.py` 生成；配方两次重建一致（`b8f4c4e8…`，145,024 B）；26.4 换装后复验待确认 | 上游 **JNA 5.15.0**（Apache-2.0 分支；内含 libffi 3.4.4 MIT） |
+| **libjnidispatch.so** | `tools/jna/build_jna_meow.sh` + `rebuild_for_meowcraft.sh`（**当前随包件即 2026-12-15 配方产物**，已替换 2026-09-09 PoC） | JNA 5.15.0 源码 + JNA 自带 libffi 3.4.4 → OHOS clang 直编（native ABI 7.0.2，仅链 `libc.so`）；JNI 常量头由 `gen_headers.py` 生成；配方两次重建一致（`b8f4c4e8…`，145,024 B）；2026-12-15 26.4 启动到标题界面并完成窗口/鼠标交互实测 | 上游 **JNA 5.15.0**（Apache-2.0 分支；内含 libffi 3.4.4 MIT） |
 | **oshi-overrides ×10** | `tools/oshi/patch_oshi.py` / `patch_oshi_legacy.py` + `build_oshi_meow.sh` / `build_oshi_legacy_meow.sh` | 对 9 个现代 oshi 版本 + **legacy oshi 1.1** 打"CPU 拓扑合成"补丁（规避 `/proc/cpuinfo` 在沙箱不可读）→ 确定性 pack → 入 rawfile `oshi-overrides/`；运行时按版本覆盖 MC 自带 oshi | 上游 **oshi**（MIT）5.7.4 / 5.7.5 / 5.8.2 / 5.8.5 / 6.2.2 / 6.4.5 / 6.4.10 / 6.6.5 / 6.9.0 + legacy **1.1**（commit `4047d5be65`） |
 | **gson-for-launcher.jar**（**已退役 2026-10-01**，历史留档） | `tools/relocate_gson.py` | 取官方 gson jar → 重定位 `com.google.gson`→`meow.gson`（类条目 + 常量池引用）→ 改名成员 | 上游 **gson 2.13.1**（Apache-2.0；Maven 官方坐标，sha1 `853ce06c…`）；HOML 转手副本与其**逐字节相同** |
 | **asm9/*.jar（随包 ASM 9.9.1 ×5）** | Maven Central 官方下载（逐件 `.sha1` 校验）+ `tools/lwjgl/pack_extras.py` | 从 `https://repo1.maven.org/maven2/org/ow2/asm/<artifact>/9.9.1/<artifact>-9.9.1.jar` 取 5 件（`asm`/`asm-analysis`/`asm-commons`/`asm-tree`/`asm-util`），逐件下 `.sha1` 校验并与本机树 `stuffs/test-forge/libraries/org/ow2/asm/9.9.1/*` `cmp` 逐字节一致 → `pack_extras.py --jar asm9/<name>=<path>` 组进 extras tar（**`asm9/` 子目录**，不落平铺面） | 上游 **ASM 9.9.1**（BSD-3；module 名 `org.objectweb.asm{,.tree,.tree.analysis,.commons,.util}`，与 9.7.1 一致）；用途见 `MinecraftLauncher.needsAsmOverride` |
