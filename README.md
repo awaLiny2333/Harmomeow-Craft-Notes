@@ -3,28 +3,29 @@
 > **Harmomeow Craft Launcher** 的工程笔记：在鸿蒙 PC（2in1）上**原生运行 Minecraft Java 版**的启动器。
 > 这里记录设计、取证、约束与踩坑。**不含源码** —— 启动器代码在另一个仓库 `Harmomeow-Craft-Launcher`。
 >
-> 第一次来请先读 [`PUBLIC-READING.md`](PUBLIC-READING.md)：哪些目录不随本仓发布、术语怎么读。
+> 初次阅读建议先看 [`PUBLIC-READING.md`](PUBLIC-READING.md)：说明哪些目录不随本仓发布及术语。
 
-## 5 分钟上手
+## 阅读顺序
 
-按顺序读这 5 篇，就能知道"这个项目在干嘛、为什么难、现在到哪一步"：
+以下五篇介绍项目目标、主要难点与当前进展：
 
 1. [`00-current/项目总览与新人上手.md`](00-current/项目总览与新人上手.md) —— 定义、三个难点、端到端链路（App → `:game` → JVM → 桥 → 画面）、术语表。
 2. [`00-current/现状基线.md`](00-current/现状基线.md) —— 模块、native 产物、命名、关键定论。**唯一事实源**，与它冲突时以它为准。
-3. [`00-current/版本支持边界.md`](00-current/版本支持边界.md) —— MC 1.6.x–26.4 的三条切轴（LWJGL 1.13 / GL 1.17 / 窗口层 26.3）+ 26.4 的 JNA/SPV 增量。
+3. [`00-current/版本支持边界.md`](00-current/版本支持边界.md) —— MC 1.6.x–26.4 的三条切轴（LWJGL 1.13 / GL 1.17 / 窗口层 26.3）+ 26.4 的 JNA/SPV/OIT 增量与 ≥26.3 默认 Vulkan / GL4ES 边界。
 4. [`20-design/render/渲染链-结论.md`](20-design/render/渲染链-结论.md) —— GL 与 Vulkan 两条渲染链。
 5. [`00-current/已知限制与待解.md`](00-current/已知限制与待解.md) —— 平台无解、已定案不做、未测量。
 
-> 要动手排查崩溃：先看 [`10-research/原生崩溃排查-方法论与复盘.md`](10-research/原生崩溃排查-方法论与复盘.md)（速查 + 良性噪声清单 + A/B 纪律）。
+> 排查崩溃时，先看 [`10-research/原生崩溃排查-方法论与复盘.md`](10-research/原生崩溃排查-方法论与复盘.md)（速查 + 良性噪声清单 + A/B 纪律）。
 
-## 当前状态（一屏）
+## 当前状态
 
-- **支持窗口**：MC **1.6.x–26.4** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es / 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3。
+- **支持窗口**：MC **1.6.x–26.4** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es / 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3；**≥26.3 自动档默认 Vulkan**（GL 回退，GL4ES 仅低版本/兼容）。
 - **运行时**：官方 OpenJDK 26 + legacy Java 8，自持、零黑箱。
-- **已实现**：原版 / Fabric / Forge（1.7–1.20.1）/ NeoForge（1.20.2+）应用内安装；桌面 GL / gl4es / Vulkan / SDL3 四种渲染后端；离线与微软账户；版本隔离、显示缩放、全屏、触屏与虚拟按键。
+- **已实现**：原版 / Fabric / Forge（1.7–1.20.1）/ NeoForge（1.20.2+）应用内安装；OpenGLv4（桌面 GL）/ GL4ES / Vulkan 渲染后端与自动选择 + 自编 SDL3 窗口层；离线与微软账户；版本隔离、显示缩放、全屏、触屏与虚拟按键。
+- **最新验证**：26.4 Fabric Loader 0.20.1（2in1 约 32 分钟 Vulkan 长跑，58 mod、无 Iris）、26.4 NeoForge `26.4.0.34-beta`（无额外 mod）、手机 26.3/26.4 Vulkan、26.4 Fabric OIT 短测；**26.3 OIT 有一次未复现 device lost（§C20 观察项）**。
 - **限制与未决**：见 [`已知限制与待解.md`](00-current/已知限制与待解.md)。
 
-> 详细状态与逐条验收只在 [`现状基线.md`](00-current/现状基线.md) §5；本页不复述。
+> 逐条验收见 [`现状基线.md`](00-current/现状基线.md) §5。
 
 ## 目录
 
@@ -46,11 +47,11 @@ notes/
 └── 90-archive/               ← 历史与证据（结论可能已被推翻）
 ```
 
-## 按目标查
+## 按主题查找
 
 ### 结论层（`00-current/`）
 
-| 我要…… | 读 |
+| 查阅内容 | 对应文档 |
 |---|---|
 | 模块 / native 产物 / 命名 / 关键定论 | [`现状基线.md`](00-current/现状基线.md) |
 | 工程身份、ets 目录、部署铁律、文档与编码规范 | [`工程与规范.md`](00-current/工程与规范.md) |
@@ -61,7 +62,7 @@ notes/
 
 ### 启动 / 安装 / 环境（`20-design/launch/`）
 
-| 我要…… | 读 |
+| 查阅内容 | 对应文档 |
 |---|---|
 | 某版本 + 加载器走哪条路、判据在哪个函数 | [`启动链-总览.md`](20-design/launch/启动链-总览.md) |
 | 四类应用内安装（入口 / 判型 / 产物 / 幂等 / 失败诊断） | [`安装链-总览.md`](20-design/launch/安装链-总览.md) |
@@ -74,7 +75,7 @@ notes/
 
 ### 渲染（`20-design/render/`）
 
-| 我要…… | 读 |
+| 查阅内容 | 对应文档 |
 |---|---|
 | GL / Vulkan 两条链、SurfaceHolder 结论、OpenGTX 结案 | [`渲染链-结论.md`](20-design/render/渲染链-结论.md) |
 | GLFW 净室桥（stub + `libmeowcraftbridge.so`） | [`GLFW净室桥-设计.md`](20-design/render/GLFW净室桥-设计.md) |
@@ -86,7 +87,7 @@ notes/
 
 ### LWJGL / 性能 / 输入
 
-| 我要…… | 读 |
+| 查阅内容 | 对应文档 |
 |---|---|
 | LWJGL 单代 3.4.3 + 5 个兼容 shim | [`LWJGL3世代管理-方案.md`](20-design/lwjgl/LWJGL3世代管理-方案.md) |
 | LWJGL2 自编（1.6.x–1.12.2） | [`LWJGL2自编-方案.md`](20-design/lwjgl/LWJGL2自编-方案.md)、[`LWJGL2-legacy适配-复盘.md`](20-design/lwjgl/LWJGL2-legacy适配-复盘.md) |
@@ -97,7 +98,7 @@ notes/
 
 ### 外部调研 / 供应链 / 适配 / 归档
 
-| 我要…… | 读 |
+| 查阅内容 | 对应文档 |
 |---|---|
 | 跑 MC 崩了，要一套排查套路 | [`原生崩溃排查-方法论与复盘.md`](10-research/原生崩溃排查-方法论与复盘.md) |
 | 具体仪器 / 探针怎么开、在哪读 | [`原生崩溃排查-仪器手册.md`](10-research/原生崩溃排查-仪器手册.md) |
