@@ -183,8 +183,7 @@ MC 26.4 的 version json 不再声明旧 `com.github.oshi:oshi-core`，改为：
 - 2026-12-15 用户实机（26.4 Fabric）：日志
   `override oshi-common-7.7.2.jar <- oshi-overrides/oshi-common-7.7.2-meow.jar (mem=1086158 staged=1086158)`，
   F3 = **`CPU: 20x KirinX90`**（见 `Harmomeow-Craft-Launcher/.logs/This PC-1797348918-hilog.txt`）；
-- 旧的 10 个 `oshi-core-*`/legacy 条目与 jar 未改；26.4 的 common 覆盖件接入的是 flat classpath。
-  Forge/NeoForge 的 `real-tree` 选件仍只识别单个 `oshi-core` 前缀，本轮不改该路径。
+- 旧的 10 个 `oshi-core-*`/legacy 条目与 jar 未改；26.4 的 common 覆盖件同时服务 Fabric 的 flat classpath 与 Forge/NeoForge 的 `real-tree`（2026-12-16 接入：`oshiJarBaseName` 优先选 `oshi-common`；用户实机验证未见异常，26.4 NeoForge latest.log 的 classpath 首项为 staging 的 `oshi-common-7.7.2.jar`）。
 
 > `javac` 仍需用户在可跑 JVM 的 shell 执行（agent 的 hiShell 跑不了 JVM）；命令见 §8 与
 > `tools/oshi/README.md` §2.7。

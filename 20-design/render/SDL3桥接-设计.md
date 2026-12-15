@@ -14,7 +14,7 @@
   - ABI 钉死：LWJGL 官方 `libSDL3.so` 构建自 SDL `147a8ee3…` = **tag `release-3.4.14`** → 我们 pin **3.4.14**。
   - 备选（未采用）：净室 shim（复用 `meow_environ`/368 符号/83 实调）；理由与进展见 §6。
 - MC 默认 **OpenGL 优先**（`DEFAULT → [Gl, Vulkan]`）：后端由启动器按「渲染后端」决定（选 Vulkan ⇒ 给 MC 附
-  `--graphicsBackend vulkan`，Vulkan 路径失败时 MC 内部回退 GL）。见 [`Vulkan后端-实现与原理.md`](Vulkan后端-实现与原理.md) §4.5。
+  `--graphicsBackend vulkan`，Vulkan 路径失败时 MC 内部回退 GL——2in1/tablet 可回退 GL，手机 ≥26.3 无可用 GL 回退）。见 [`Vulkan后端-实现与原理.md`](Vulkan后端-实现与原理.md) §4.5。
 
 ## 1. 证据（关键事实）
 
@@ -166,6 +166,7 @@
 
 #### 构建 / 验收（2026-12-15）
 - 重建 `libSDL3.so`：sha256 `9d6f5759f55d5a2291e9e3b8c28d76323a2632589907c6dd2ee1fd46a39ac72d`，2,041,728 B；已装入 `meowjre`/`meowjrelegacy` 两个 HSP 并重做 entry HAP。
+- **2026-12-16 追加（失败路径）**：review 发现重建失败时 SDL TLS 可能仍声称 context current 且不会重试；已改为经 `SDL_GL_MakeCurrent` 释放/恢复，失败时回滚旧尺寸 surface 或由事件泵重试；同时窗口无 surface 时不再创建假 current 的 GL context（详见 `Harmomeow-Craft-Launcher/tools/sdl/README.md` §4d）。当前产物 sha256 `0a06065a5afb7ee82be3c4917b0fe1d58ef69176d836a23d56a828a903642dfa`，2,045,824 B；用户 2026-12-16 实机目视未见异常（未导出 hilog；失败注入未做）。**已知残留**：26.3 显式 GL 的 glthread drain 缺 `glFinish` 兜底，见 [`../../00-current/已知限制与待解.md`](../../00-current/已知限制与待解.md) §C21。
 - 本机 `/usr/bin/grep` 是 toybox，旧构建脚本末尾的二进制 `grep -a` 校验会假失败；`build_sdl_meow.sh` 已改为 Python bytes 检查（产物本身与 driver 字符串均已验证）。
 - 用户实机验收：26.4 Fabric / 26.3 Fabric（OpenGL）启动不拉伸即鼠标对准；缩小/放大/连续拖动无黑带且画面铺满；F11 全屏进出无回归。JNA 与 26.4 的 SPV 启动条件不受影响。
 - 权威现状见 [`../../00-current/现状基线.md`](../../00-current/现状基线.md) §5 第 31 条；构建/安装记录见 [`../../../Harmomeow-Craft-Launcher/tools/sdl/README.md`](../../../Harmomeow-Craft-Launcher/tools/sdl/README.md)。

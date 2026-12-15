@@ -19,7 +19,7 @@
 
 ## 当前状态
 
-- **支持窗口**：MC **1.6.x–26.4** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es / 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3；**≥26.3 自动档默认 Vulkan**（GL 回退，GL4ES 仅低版本/兼容）。
+- **支持窗口**：MC **1.6.x–26.4** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es / 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3；**≥26.3 自动档默认 Vulkan**（2in1/tablet 可回退 GL；手机无可用 GL 回退；GL4ES 仅低版本/兼容）。
 - **运行时**：官方 OpenJDK 26 + legacy Java 8，自持、零黑箱。
 - **已实现**：原版 / Fabric / Forge（1.7–1.20.1）/ NeoForge（1.20.2+）应用内安装；OpenGLv4（桌面 GL）/ GL4ES / Vulkan 渲染后端与自动选择 + 自编 SDL3 窗口层；离线与微软账户；版本隔离、显示缩放、全屏、触屏与虚拟按键。
 - **最新验证**：26.4 Fabric Loader 0.20.1（2in1 约 32 分钟 Vulkan 长跑，58 mod、无 Iris）、26.4 NeoForge `26.4.0.34-beta`（无额外 mod）、手机 26.3/26.4 Vulkan、26.4 Fabric OIT 短测；**26.3 OIT 有一次未复现 device lost（§C20 观察项）**。

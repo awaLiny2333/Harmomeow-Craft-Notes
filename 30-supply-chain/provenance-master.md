@@ -5,6 +5,7 @@
 > `libgl4es.so`（≤1.16）、`libSDL3.so` + `libshaderc.so` + `libspirv-cross.so`（≥26.3）、`liblwjgl_tinyfd.so`、legacy oshi 1.1。
 > **2026-12-15（26.4 适配）**：JNA native `libjnidispatch.so` 复归随包（13 个组件之一；MC 26.4 启动期硬加载 JNA），当日由 `tools/jna` 重建并替换（JNA 5.15.0 + 自带 libffi 3.4.4）；`libshaderc.so` 强制导出 SPIRV-Tools C API 全量 68 个 `spv*`（26.4 SPV 校验）。
 > **2026-12-15（窗口修复）**：`libSDL3.so` 同日重编，修 26.3/26.4 SDL 路径启动鼠标错位与窗口 resize 后画面错位；sha256 `9d6f5759…`、2,041,728 B（详见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §5 第 31 条）；JNA/SPV 件未变。
+> **2026-12-16（SDL EGL failure recovery）**：`libSDL3.so` 再次重编，修 EGL surface 重建失败时 SDL TLS 假 current / 不可重试，并补窗口无 surface 时 context 创建失败防护；sha256 `0a06065a…`、2,045,824 B；已随两个 JRE HSP 与 HAP 安装到 2in1，用户 2026-12-16 实机目视未见异常（未导出 hilog；失败注入未做）（详见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §5 第 31 条）。
 > **2026-12-15（F3 CPU / OSHI 7.7.2 FFM）**：26.4 的 OSHI 拆为 `oshi-common` + `oshi-core-ffm`，新增覆盖件 `oshi-common-7.7.2-meow.jar`（sha256 `902abb…`、1,086,158 B；只重编 common 的 `LinuxCentralProcessor` 并 overlay 到上游 jar），F3 实测 `20x KirinX90`；旧 10 个 `oshi-core`/legacy 覆盖件不变。
 > LWJGL 现代**单代 3.4.3**（2026-09-14 由「两代并存 3.3.3 + 3.4.3」收敛；服务 1.13–1.21.x 与 ≥1.22，缺失成员靠 5 个 3.4.x 兼容 shim）+ OpenAL Soft **1.24.3**（`ALC_SOFT_system_events`）+ LWJGL core 链 **libffi 3.8.0**。
 > **范围**：除用户游戏文件夹（stuffs/.minecraft）外的全部随包/自研资产。
