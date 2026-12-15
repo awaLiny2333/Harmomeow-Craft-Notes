@@ -5,6 +5,7 @@
 > `libgl4es.so`（≤1.16）、`libSDL3.so` + `libshaderc.so` + `libspirv-cross.so`（≥26.3）、`liblwjgl_tinyfd.so`、legacy oshi 1.1。
 > **2026-12-15（26.4 适配）**：JNA native `libjnidispatch.so` 复归随包（13 个组件之一；MC 26.4 启动期硬加载 JNA），当日由 `tools/jna` 重建并替换（JNA 5.15.0 + 自带 libffi 3.4.4）；`libshaderc.so` 强制导出 SPIRV-Tools C API 全量 68 个 `spv*`（26.4 SPV 校验）。
 > **2026-12-15（窗口修复）**：`libSDL3.so` 同日重编，修 26.3/26.4 SDL 路径启动鼠标错位与窗口 resize 后画面错位；sha256 `9d6f5759…`、2,041,728 B（详见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §5 第 31 条）；JNA/SPV 件未变。
+> **2026-12-15（F3 CPU / OSHI 7.7.2 FFM）**：26.4 的 OSHI 拆为 `oshi-common` + `oshi-core-ffm`，新增覆盖件 `oshi-common-7.7.2-meow.jar`（sha256 `902abb…`、1,086,158 B；只重编 common 的 `LinuxCentralProcessor` 并 overlay 到上游 jar），F3 实测 `20x KirinX90`；旧 10 个 `oshi-core`/legacy 覆盖件不变。
 > LWJGL 现代**单代 3.4.3**（2026-09-14 由「两代并存 3.3.3 + 3.4.3」收敛；服务 1.13–1.21.x 与 ≥1.22，缺失成员靠 5 个 3.4.x 兼容 shim）+ OpenAL Soft **1.24.3**（`ALC_SOFT_system_events`）+ LWJGL core 链 **libffi 3.8.0**。
 > **范围**：除用户游戏文件夹（stuffs/.minecraft）外的全部随包/自研资产。
 > **2026-09-30 补 §4.2**：把**从网络下载的产物**（随包 ASM 9.9.1 ×5 / 重建的 extras tar / 取证的 6 份 Forge installer）逐条记 **URL + 日期 + 官方 sha1 + 实测 sha256 + 落盘 + 是否随包 + 校验方式**（照 URL 可重下逐字节复核）。
@@ -39,7 +40,7 @@
    libffi.a                ← tools/lwjgl/build_libffi.sh：上游 libffi 3.8.0 OHOS 交叉编译（LWJGL ≥3.4 依赖）
    libopenal.so            ← tools/openal：OpenAL Soft 1.24.3 OHOS 移植（默认 OHAudio 后端）
    libfreetype.so          ← tools/freetype：FreeType 2.13.3 自编（zlib only）
-   oshi-overrides ×10      ← tools/oshi：上游 oshi jar（现代 9 + legacy 1.1）+ CPU 拓扑合成补丁
+   oshi-overrides ×11      ← tools/oshi：上游 oshi jar（现代 9 + OSHI 7.7.2 FFM common + legacy 1.1）+ CPU 拓扑合成补丁
    tools/                  ← 构建/打包/补丁脚本（relocate_gson.py / pack_jar.py / jre26/ …）
 
 ② 可控·来源已核实随包
@@ -78,11 +79,12 @@
 | **libSDL3.so** | `tools/sdl/build_sdl_meow.sh` + `patch_sdl_ohos.py` | SDL fork `release-3.4.14` + 自研 `ohos` 视频/鼠标驱动（接入桥共享状态块）OHOS clang/CMake → 断言驱动/导出 | 上游 **libsdl-org/SDL release-3.4.14**（Zlib） |
 | **libshaderc.so / libspirv-cross.so** | `tools/shaderc/build_shaderc_meow.sh` | 钉修订的 shaderc/glslang/SPIRV-Tools/SPIRV-Headers/SPIRV-Cross → OHOS clang/CMake（依赖静态并入；26.4 起 shaderc 链接加 `-Wl,--undefined=…` 强制导出 15 个 SPIRV-Tools C API 符号，导出 68 个 `spv*`）→ strip | 上游 **google/shaderc @2c8cae7**、**KhronosGroup/SPIRV-Cross @6c09849**（Apache-2.0） |
 | **libjnidispatch.so** | `tools/jna/build_jna_meow.sh` + `rebuild_for_meowcraft.sh`（**当前随包件即 2026-12-15 配方产物**，已替换 2026-09-09 PoC） | JNA 5.15.0 源码 + JNA 自带 libffi 3.4.4 → OHOS clang 直编（native ABI 7.0.2，仅链 `libc.so`）；JNI 常量头由 `gen_headers.py` 生成；配方两次重建一致（`b8f4c4e8…`，145,024 B）；2026-12-15 26.4 启动到标题界面并完成窗口/鼠标交互实测 | 上游 **JNA 5.15.0**（Apache-2.0 分支；内含 libffi 3.4.4 MIT） |
-| **oshi-overrides ×10** | `tools/oshi/patch_oshi.py` / `patch_oshi_legacy.py` + `build_oshi_meow.sh` / `build_oshi_legacy_meow.sh` | 对 9 个现代 oshi 版本 + **legacy oshi 1.1** 打"CPU 拓扑合成"补丁（规避 `/proc/cpuinfo` 在沙箱不可读）→ 确定性 pack → 入 rawfile `oshi-overrides/`；运行时按版本覆盖 MC 自带 oshi | 上游 **oshi**（MIT）5.7.4 / 5.7.5 / 5.8.2 / 5.8.5 / 6.2.2 / 6.4.5 / 6.4.10 / 6.6.5 / 6.9.0 + legacy **1.1**（commit `4047d5be65`） |
+| **oshi-overrides ×11** | `tools/oshi/patch_oshi.py` / `patch_oshi_legacy.py` + `build_oshi_meow.sh` / `build_oshi_common_meow.sh` / `build_oshi_legacy_meow.sh` + `pack_overlay_jar.py` | 对 9 个现代 `oshi-core` + **legacy oshi 1.1** + **OSHI 7.7.2 FFM common** 打"CPU 拓扑合成"补丁（规避 `/proc/cpuinfo` 在沙箱不可读）→ 旧件全量 pack、7.7.2 只 overlay 改动的 class → 入 rawfile `oshi-overrides/`；运行时按版本覆盖 MC 自带 oshi | 上游 **oshi**（MIT）5.7.4 / 5.7.5 / 5.8.2 / 5.8.5 / 6.2.2 / 6.4.5 / 6.4.10 / 6.6.5 / 6.9.0 + legacy **1.1**（commit `4047d5be65`）+ 7.7.2 `oshi-common`（tag `oshi-parent-7.7.2`；Minecraft 同时提供 `oshi-core-ffm`） |
 | **gson-for-launcher.jar**（**已退役 2026-10-01**，历史留档） | `tools/relocate_gson.py` | 取官方 gson jar → 重定位 `com.google.gson`→`meow.gson`（类条目 + 常量池引用）→ 改名成员 | 上游 **gson 2.13.1**（Apache-2.0；Maven 官方坐标，sha1 `853ce06c…`）；HOML 转手副本与其**逐字节相同** |
 | **asm9/*.jar（随包 ASM 9.9.1 ×5）** | Maven Central 官方下载（逐件 `.sha1` 校验）+ `tools/lwjgl/pack_extras.py` | 从 `https://repo1.maven.org/maven2/org/ow2/asm/<artifact>/9.9.1/<artifact>-9.9.1.jar` 取 5 件（`asm`/`asm-analysis`/`asm-commons`/`asm-tree`/`asm-util`），逐件下 `.sha1` 校验并与本机树 `stuffs/test-forge/libraries/org/ow2/asm/9.9.1/*` `cmp` 逐字节一致 → `pack_extras.py --jar asm9/<name>=<path>` 组进 extras tar（**`asm9/` 子目录**，不落平铺面） | 上游 **ASM 9.9.1**（BSD-3；module 名 `org.objectweb.asm{,.tree,.tree.analysis,.commons,.util}`，与 9.7.1 一致）；用途见 `MinecraftLauncher.needsAsmOverride` |
 | **meow_jre.tar.gz（JRE 数据瘦身）** | `tools/jre26/linux_slim_jre.sh` + `linux_build_zipfs_patch.sh` + `pack_jre_data.py` | 用官方 JDK26 的 `jlink` 按原 HOML 模块集裁 `lib/modules`（剔除 `jdk.crypto.cryptoki` + `jdk.jsobject` → **43 模块**）+ 裁 `bin/` 到 5 件 + 容器编 `jdk.zipfs` 补丁类（`linux_build_zipfs_patch.sh`，36 个 → `home/lib/patch/jdk.zipfs/`）→ `pack_jre_data.py` **确定性**打包（排序 / mtime=0 / uid=gid=0）→ **41,233,017 B / 71 文件**（令牌 r2） | 官方 OpenJDK **26.0.2.1** 数据；自编补丁 `tools/jre26/patches/zipfs_chmod_best_effort.py`；配方 `tools/jre26/`（见 §3③） |
 | **确定性打包器** | `tools/oshi/pack_jar.py` | `pack_jar.py <classes> <manifest> <out.jar>`：固定时间戳 + 排序 → 逐字节可复现（launcher/lwjgl/oshi 共用） | — |
+| **OSHI overlay 打包器** | `tools/oshi/pack_overlay_jar.py` | 把重编译的 class 替换进上游 jar；保留 manifest/module-info/services，固定时间戳排序；7.7.2 FFM | — |
 | **ArkTS / 3 个自研 so** | hvigor 内置 CMake/Ninja（无独立 tools 入口） | `entry/src/main/cpp/meowassets`、`libs/meowcraftlib/src/main/cpp/{meowjrebridge,meowcraftbridge}` 由 hvigor 构建并静态并入 `meowjre` HSP；jni.h/jni_md.h 为 OpenJDK( GPL+CE) 拷贝 | 自研源码 \| vendored `jni.h` |
 
 ## 4. 外部来源（从大基建/网上下载的东西：上游 + 出处）
@@ -100,7 +102,7 @@
 | ASM（随包 9.9.1 ×5） | **OW2 ASM**（gitlab.ow2.org/asm / Maven Central） | BSD-3-Clause | Maven Central `org.ow2.asm:{asm,asm-analysis,asm-commons,asm-tree,asm-util}:9.9.1`（逐件 `.sha1` 校验；本地树对照 `stuffs/test-forge/libraries/org/ow2/asm/9.9.1/`） | **原样随包**（extras tar 的 `asm9/` 子目录）；启动期为「ModLauncher ≥10 且声明的 ASM 读不懂当前 JRE 类文件」的实例（如 Forge 1.19.4）把 ASM 指向这 5 件 |
 | OpenAL Soft | kcat/openal-soft | LGPL-2.0-or-later | `ref/openal-soft`（源码；tag **1.24.3**） | OHOS 移植 + 新增 OHAudio 后端 + 导出 `ALC_SOFT_system_events` |
 | FreeType | FreeType 项目 | FTL（本项目采用；双许可 FTL/GPLv2） | `ref/freetype`（源码，VER-2-13-3） | OHOS 交叉编译（zlib only） |
-| oshi | oshi/oshi | MIT | `ref/oshi`（现代各版本）+ legacy 1.1（commit `4047d5be65`） | CPU 拓扑合成补丁 ×10（现代 9 + legacy 1） |
+| oshi | oshi/oshi | MIT | `ref/oshi`（现代各版本 + 7.7.2 tag）+ legacy 1.1（commit `4047d5be65`） | CPU 拓扑合成补丁 ×11（现代 9 + 7.7.2 FFM common 1 + legacy 1） |
 | **JRE**（自编） | **OpenJDK**（jdk.java.net 官方件 + openjdk/jdk26u 源码） | GPL-2.0-only WITH Classpath-exception-2.0 | 官方 **26.0.2.1** tar（`https://jdk.java.net/archive/`，sha256 `b96b265a…`）+ 源码 `jdk-26.0.2.1-ga`（更新仓 `https://github.com/openjdk/jdk26u` @ `d55edf1cba61…`） | **源码级自编/魔改**：`tools/jre26/`（26 lib 原地改 `.dynstr` + 自编 `libc6.so`/`libjli`/`libjvm`）；容器 openEuler 编 `libjvm`；见 `tools/jre26/README.md` |
 | libc++_shared.so | LLVM libc++（OHOS NDK） | Apache-2.0 WITH LLVM-exception | OHOS NDK 工具链（构建期注入） | 无（工具链件） |
 | jni.h / jni_md.h | OpenJDK | GPL+CE | 拷贝进 `meowcraftbridge/`（OHOS NDK 无 jni.h） | 原样 |
@@ -197,5 +199,5 @@
 - **网络下载产物来源（URL/日期/官方 sha1/实测 sha256/落盘/是否随包）**：见 §4.2。
 - 逐 so 名录：[`per-so-catalog.md`](per-so-catalog.md)；SBOM/校验和：[`assets-digests.txt`](assets-digests.txt)（**当前 SBOM**）。
 - 运行资产：el1 `meowjre/libs/arm64/`（JRE **29**〔口径见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §1：含 `libc6`/`libjli`〕 + 自研桥/jrebridge）；`meowlwjgls/libs/arm64-v8a/`（**13 so**：现代 LWJGL 单代 3（`_343`）+ legacy `liblwjgl.so` + `liblwjgl_tinyfd.so` + VMA `liblwjgl_vma.so` + SDL3 + shaderc + spirv-cross + gl4es + openal + freetype + JNA `libjnidispatch.so`；`natives.manifest` **13 项**，tag 仅 `3.4.3` 与 `common`；旧 `_333` 三件已于 2026-09-14 移除）；
-  rawfile（entry）：`meowcraft_extras.tar.gz`（**1 jar（LWJGL）+ 随包 ASM 9.9.1 ×5**：`lwjgl-3.4.3.jar`〔现代单代〕+ `asm9/{asm,asm-analysis,asm-commons,asm-tree,asm-util}-9.9.1.jar`〔子目录，启动期覆盖实例声明的旧 ASM〕；`lwjgl-3.3.3.jar` 已于 2026-09-14 退役；`launcher.jar`/`gson-for-launcher.jar` 已于 **2026-10-01** 随 MeowLauncher 退役移除；tarball **6 members，12,403,320 B，sha256 `7c8aa392…`**）+ `meow_jre.tar.gz`（JRE 数据）+ `oshi-overrides/`（**10**）。
+  rawfile（entry）：`meowcraft_extras.tar.gz`（**1 jar（LWJGL）+ 随包 ASM 9.9.1 ×5**：`lwjgl-3.4.3.jar`〔现代单代〕+ `asm9/{asm,asm-analysis,asm-commons,asm-tree,asm-util}-9.9.1.jar`〔子目录，启动期覆盖实例声明的旧 ASM〕；`lwjgl-3.3.3.jar` 已于 2026-09-14 退役；`launcher.jar`/`gson-for-launcher.jar` 已于 **2026-10-01** 随 MeowLauncher 退役移除；tarball **6 members，12,403,320 B，sha256 `7c8aa392…`**）+ `meow_jre.tar.gz`（JRE 数据）+ `oshi-overrides/`（**11**）。
 - 设计/流程档：[`launcher净室-设计.md`](../90-archive/launcher净室-设计.md)、[`GLFW净室桥-设计.md`](../20-design/render/GLFW净室桥-设计.md)、[`LWJGL3自编-阶段1历史.md`](../90-archive/LWJGL3自编-阶段1历史.md)、`../40-adaptation/*`。

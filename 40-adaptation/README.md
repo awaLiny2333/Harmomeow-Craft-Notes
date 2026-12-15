@@ -9,7 +9,7 @@
 
 | 主题 | 文档 | 状态 |
 |---|---|---|
-| oshi CPU 型号（F3 `<unknown>` → `20x KirinX90`） | [`oshi-cpu-info.md`](oshi-cpu-info.md) | 2026-09-09 实测通过（MC 1.21.10） |
+| oshi CPU 型号（F3 `<unknown>` → `20x KirinX90`） | [`oshi-cpu-info.md`](oshi-cpu-info.md) | 2026-09-09 实测通过（MC 1.21.10）；2026-12-15 追加 MC 26.4 / OSHI 7.7.2 FFM |
 | OpenAL Soft 自编（`libopenal.so` 源码级收编） | [`openal-ohos.md`](openal-ohos.md) | 2026-09-09 实测通过（MC 1.21.10 音频） |
 | OpenAL OHAudio 后端（OpenSL→OHAudio 迁移，默认后端） | [`ohaudio-backend.md`](ohaudio-backend.md) | 2026-09-09 实测通过（MC 1.21.10 音频） |
 | FreeType 自编（`libfreetype.so` 源码级收编） | [`freetype-ohos.md`](freetype-ohos.md) | 2026-09-09 实测通过（MC 字体） |

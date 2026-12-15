@@ -1,9 +1,9 @@
-# oshi CPU 信息鸿蒙适配（魔改 oshi-core）
+# oshi CPU 信息鸿蒙适配（5.x–6.9.x oshi-core / 7.x FFM）
 
-> 日期：2026-09-09 ｜ 状态：**已实机验证**（MC 1.21.10 → F3 显示 `20x KirinX90`）
+> 日期：2026-09-09，**2026-12-15 追加 MC 26.4 / OSHI 7.7.2 FFM（见 §9）** ｜ 状态：**已实机验证**（MC 1.21.10 / 26.4 → F3 显示 `20x KirinX90`）
 > 相关：[`../90-archive/supply-chain-retired/patchjna-agent.md`](../90-archive/supply-chain-retired/patchjna-agent.md)（历史：patchjna 曾做同类
 > oshi/JNA 适配，已退役）、[`../00-current/已知限制与待解.md`](../00-current/已知限制与待解.md)
-> 补丁/脚本：主仓库 `Harmomeow-Craft-Launcher/tools/oshi/README.md`（含工具集 README）
+> 补丁/脚本：主仓库 [`tools/oshi/README.md`](../../Harmomeow-Craft-Launcher/tools/oshi/README.md)（含工具集 README）
 > 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md](../00-current/现状基线.md)（JNA 于 2026-12-15 复归，见 §5 第 13 条）。
 
 ## 0. 一句话
@@ -11,12 +11,15 @@
 鸿蒙沙箱禁读 `/proc/cpuinfo`、`/sys/devices/system/cpu`，导致 MC 的 F3 CPU 行显示 `<unknown>`。
 我们用**自编 patched `oshi-core-6.6.5.jar`** 替换 MC 的库（**不改用户 `.minecraft`**），让 oshi 认
 ArkTS `deviceInfo.chipType` + JVM 核数，F3 显示 `20x KirinX90`。
+2026-12-15 追加：MC 26.4 改用 OSHI 7.7.2 的 **`oshi-common` + `oshi-core-ffm`** 拆分，CPU 逻辑移到
+`oshi-common`；改为覆盖 `oshi-common-7.7.2.jar`，机制与结果见 §9。
 
 ## 1. 现象与根因
 
 **现象**：F3 屏 `CPU: <unknown>`。
 
-**根因链**（反汇编 MC 的 `com/mojang/blaze3d/platform/GLX._getCpuInfo()` 得到）：
+**根因链**（反汇编 MC 的 `com/mojang/blaze3d/platform/GLX._getCpuInfo()` 得到；26.4 的同一逻辑改名为
+`DebugEntrySystemSpecs.getCpuInfo()`）：
 
 ```
 GLX._getCpuInfo()  →  getProcessorIdentifier()      （oshi 惰性 supplier: cpuid.get()）
@@ -39,7 +42,8 @@ getLogicalProcessorCount(), getProcessorIdentifier().getName().replaceAll("\\s+"
 
 ## 2. 补丁（`tools/oshi/patch_oshi.py`，结构感知，跨版本）
 
-源码位置跨版本一致：`oshi-core/src/main/java/oshi/hardware/platform/linux/LinuxCentralProcessor.java`。
+5.x–6.9.x 源码位置：`oshi-core/src/main/java/oshi/hardware/platform/linux/LinuxCentralProcessor.java`；
+7.x 移到 `oshi-common/src/main/java/oshi/hardware/common/platform/linux/LinuxCentralProcessor.java`（见 §9）。
 但两处补丁的**锚点行随版本变化**，所以用 **Python 结构感知补丁器**（按方法名 + 花括号配对注入），
 而不是行级 `.patch`。两处改动：
 
@@ -56,6 +60,7 @@ getLogicalProcessorCount(), getProcessorIdentifier().getName().replaceAll("\\s+"
    | 6.2.2 | `Pair<List<LogicalProcessor>, List<PhysicalProcessor>>` |
    | 6.4.5 / 6.4.10 | `Triplet<…, List<ProcessorCache>>` |
    | 6.6.5 / 6.9.0 | `Quartet<…, List<String>>` |
+   | 7.7.2 (FFM common) | `Quartet<…, @Nullable …, @Nullable …>`（类型注解；补丁器归一化后识别） |
 
 > `libjnidispatch.so` 于 2026-09-09 曾摘除、**2026-12-15 因 MC 26.4 的启动期 JNA 加载而复归**（随 `meowlwjgls` 放回 el1）；该合成拓扑本身不依赖 JNA，复归不影响它。见 [`jna-ohos.md`](jna-ohos.md)。
 
@@ -78,24 +83,28 @@ ArkTS deviceInfo.chipType = "KirinX90"        [GameLauncher.readCpuChip()，:gam
 ## 4. 分发（不改用户 `.minecraft`）
 
 - 自编 jar 随包：`entry/src/main/resources/rawfile/oshi-overrides/`（各版本 `oshi-core-<v>-meow.jar`
-  + `manifest.txt`，每行 `<staged jar>=<覆盖件 jar>`）。
+  + 26.4 的 `oshi-common-7.7.2-meow.jar` + `manifest.txt`，每行 `<staged jar>=<覆盖件 jar>`）。
 - `ClasspathStager.stageClasspathDir()` 平铺完成后调 `applyOshiOverrides()`：读 `manifest.txt`，
   逐行用 `resourceManager.getRawFileContentSync()` 读出覆盖件并**覆盖** `cacheDir/mc-cp/<key>-<id>/<staged jar>`。
   → **版本无关**：新增版本 = 多放一个 jar + 一行 manifest，ArkTS 代码不动。
 - 用户 `.minecraft` 零改动；构建脚本只**只读**用户库里的 `jna`/`slf4j` 当编译 classpath。
 - 覆盖写入只写 `Uint8Array` 有效区间（`buffer.slice(byteOffset, byteOffset+byteLength)`）——
   直接写 `.buffer` 可能因缓冲区更大而写出损坏 jar（曾踩坑）。
-- 构建：`tools/oshi/rebuild_for_meowcraft.sh <oshi-version>...`（纯 `javac`，无 Maven / 无联网；需 JDK 9+）。
+- 构建（≤6.x）：`tools/oshi/rebuild_for_meowcraft.sh <oshi-version>...`（纯 `javac`，无 Maven / 无联网；需 JDK 9+）。
   通用脚本 `tools/oshi/build_oshi_meow.sh` 路径全从参数来（`--oshi-repo/--minecraft/--cache/--out`），
   可独立复用；每个版本 `git worktree add <tag>` → `patch_oshi.py` → `javac` → `jar` → 落 out + 追加 manifest。
+- 构建（7.x FFM）：`tools/oshi/rebuild_common_for_meowcraft.sh 7.7.2` → 只编 common 的一个 class，overlay 到上游
+  `oshi-common-7.7.2.jar`，见 §9。
 
 ## 5. 版本范围（1.17 及以后全部 release，实测 BMCLAPI）
 
-oshi 版本 ∝ MC 版本。**1.17 起 33 个 release 只对应 9 个 oshi 版本**（2026-09-09 实测，数据源
+oshi 版本 ∝ MC 版本。**1.17 起 33 个 release 只对应 9 个 `oshi-core` 版本**（2026-09-09 实测；2026-12-15 起
+26.4 改用 `oshi-common` + `oshi-core-ffm` 7.7.2，数据源
 `https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json` + `/version/<v>/json`）：
 
 | oshi | MC release |
 |---|---|
+| **7.7.2 (FFM: common + core-ffm)** | 26.4 |
 | **6.9.0** | 26.2, 26.1.2, 26.1.1, 26.1, 1.21.11 |
 | **6.6.5** | 1.21.10, 1.21.9, 1.21.8, 1.21.7, 1.21.6, 1.21.5, 1.21.4 |
 | **6.4.10** | 1.21.3, 1.21.2, 1.21.1, 1.21, 1.20.6, 1.20.5 |
@@ -107,7 +116,7 @@ oshi 版本 ∝ MC 版本。**1.17 起 33 个 release 只对应 9 个 oshi 版�
 | **5.7.4** | 1.17 |
 
 - 1.16.5 及更早**不依赖 oshi**（无此问题）。
-- `ref/oshi` 是**完整 git 仓库（208 个 tag）**，9 个版本源码都在 → 逐版本编译**脚本化**（见 §4）。
+- `ref/oshi` 是**完整 git 仓库**（含所需版本 tags）；9 个 `oshi-core` 版本源码在，7.7.2 FFM 源码已 fetch（见 §9）。
 - 无覆盖件的版本**优雅降级**为 `<unknown>`（回到上游行为，不崩）。
 - **备选（未采纳）**：
   - 自写 `-javaagent` 运行时改字节码（零新增产物，但 oshi 内部结构一变就得改 transformer，维护成本更高）；
@@ -138,20 +147,54 @@ oshi 版本 ∝ MC 版本。**1.17 起 33 个 release 只对应 9 个 oshi 版�
 ## 8. 复现步骤
 
 ```sh
-# 1) 编译全部 9 个版本（用户在可跑 JVM 的 shell 执行；脚本内部 worktree+patch+javac+jar）
+# 1a) 编译 ≤6.x 的 9 个 oshi-core（用户在可跑 JVM 的 shell 执行；worktree+patch+javac+pack）
 sh Harmomeow-Craft-Launcher/tools/oshi/rebuild_for_meowcraft.sh 5.7.4 5.7.5 5.8.2 5.8.5 6.2.2 6.4.5 6.4.10 6.6.5 6.9.0
 # → Harmomeow-Craft-Launcher/entry/src/main/resources/rawfile/oshi-overrides/oshi-core-<v>-meow.jar + manifest.txt
-# （通用脚本 tools/oshi/build_oshi_meow.sh 需显式传 --oshi-repo/--minecraft/--cache/--out）
+# 1b) 编译 26.4 的 OSHI 7.7.2 FFM common 覆盖件（只编一个 class + overlay；javac 同样由人跑）
+sh Harmomeow-Craft-Launcher/tools/oshi/rebuild_common_for_meowcraft.sh 7.7.2
+# → rawfile/oshi-overrides/oshi-common-7.7.2-meow.jar + manifest.txt
 
 # 2) 部署
 devecocli run --module entry
 ```
 
+## 9. OSHI 7.7.2 FFM / MC 26.4（2026-12-15）
+
+MC 26.4 的 version json 不再声明旧 `com.github.oshi:oshi-core`，改为：
+
+- `oshi-common-7.7.2.jar`：共享 API/抽象类/工具，目标 Java 8；Linux CPU 的 `LinuxCentralProcessor`
+  在这里（`oshi/hardware/common/platform/linux/`）；
+- `oshi-core-ffm-7.7.2.jar`：Java 25 FFM provider（`oshi.ffm.SystemInfo`，priority 20）；
+  `LinuxCentralProcessorFFM` 继承 common 的 `LinuxCentralProcessor`；common 里另有 nativefree provider（priority 0）。
+
+旧的 9 个 `oshi-core-*` manifest 条目匹配不到这两个文件名，F3 的 CPU 行（26.4 改为
+`DebugEntrySystemSpecs.getCpuInfo()`）仍走 OSHI，但 `/proc`/`/sys` 在沙箱不可读 → 构造期失败 → `<unknown>`。
+
+修法与验证：
+
+- `patch_oshi.py` 兼容 7.x 的 `@Nullable` 类型注解（只归一化判定 fallback 用的返回类型串；方法签名不改）；
+- 新增 `tools/oshi/build_oshi_common_meow.sh` / `rebuild_common_for_meowcraft.sh` / `pack_overlay_jar.py`：
+  从 tag `oshi-parent-7.7.2` 只编 `LinuxCentralProcessor.java`（`--release 8`，仅需 oshi-common 上游 jar +
+  slf4j + jspecify），再把编译出的 2 个 class overlay 到上游 `oshi-common-7.7.2.jar`；
+  上游 manifest、`module-info.class`、`META-INF/services` 与全部未改 class 原样保留；
+- 产物 `oshi-common-7.7.2-meow.jar`（1,086,158 B，sha256
+  `902abbf163b763c25828c4af4cec394cfa603d3ec8fd5c8e631f2b8b63ace342`），manifest 追加
+  `oshi-common-7.7.2.jar=oshi-common-7.7.2-meow.jar`；
+- 2026-12-15 用户实机（26.4 Fabric）：日志
+  `override oshi-common-7.7.2.jar <- oshi-overrides/oshi-common-7.7.2-meow.jar (mem=1086158 staged=1086158)`，
+  F3 = **`CPU: 20x KirinX90`**（见 `Harmomeow-Craft-Launcher/.logs/This PC-1797348918-hilog.txt`）；
+- 旧的 10 个 `oshi-core-*`/legacy 条目与 jar 未改；26.4 的 common 覆盖件接入的是 flat classpath。
+  Forge/NeoForge 的 `real-tree` 选件仍只识别单个 `oshi-core` 前缀，本轮不改该路径。
+
+> `javac` 仍需用户在可跑 JVM 的 shell 执行（agent 的 hiShell 跑不了 JVM）；命令见 §8 与
+> `tools/oshi/README.md` §2.7。
+
 ## 相关
 
 - 溯源：`../30-supply-chain/provenance-master.md`、`../90-archive/supply-chain-retired/patchjna-agent.md`
 - 待解：`../00-current/已知限制与待解.md`
-- 脚本/补丁：主仓库 `tools/oshi/patch_oshi.py`、`tools/oshi/build_oshi_meow.sh`
+- 脚本/补丁：主仓库 [`tools/oshi/README.md`](../../Harmomeow-Craft-Launcher/tools/oshi/README.md)、
+  `tools/oshi/patch_oshi.py`、`tools/oshi/build_oshi_meow.sh`、`tools/oshi/build_oshi_common_meow.sh`
 
 ## legacy：oshi 1.1（MC 1.16.x，2026-09-11 补）
 
