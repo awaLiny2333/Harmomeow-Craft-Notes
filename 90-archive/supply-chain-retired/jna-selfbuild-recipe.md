@@ -1,6 +1,7 @@
 # JNA `libjnidispatch.so` 自编全栈留档（备不时之需）
 
 > 📦 **已归档（2026-09-09）**：项目已决定摘除 JNA（非自编），本文为历史档案（非现状）。
+> **后记（2026-12-15）**：本配方/其 PoC 曾用于 MC 26.4 的 JNA 复归与首次启动验证（当时随包件为 5.15.0 PoC，ABI 7.0.2）；同日已收编为 `tools/jna/` 配方并换装为配方产物（自带 libffi 3.4.4，`b8f4c4e8…`，145,024 B）。现行见 [`../../40-adaptation/jna-ohos.md`](../../40-adaptation/jna-ohos.md)。
 > 现状见 [`../../30-supply-chain/provenance-master.md`](../../30-supply-chain/provenance-master.md)。
 
 > 日期：2026-09-09 ｜ 状态：**配方已验证（PoC），但项目决定摘除 JNA**（见 [`jna-analysis.md`](jna-analysis.md)）。
@@ -25,7 +26,7 @@
 
 ## 2. 工具链
 
-- OHOS NDK：`$HOME/devecow/deveco_tools/sdk/default/openharmony/native`
+- OHOS NDK：`$HOME/.harmonybrew/opt/ohos-sdk/native`
   - `CC = <sdk>/native/llvm/bin/aarch64-unknown-linux-ohos-clang`（clang 15.0.4，target 已含 ohos/musl）
   - `STRIP = <sdk>/native/llvm/bin/llvm-strip`
 - **不需要 ant**：上游 `build.xml`+`native/Makefile` 只是驱动 `javah`+`make`；我们直接调 clang。
@@ -57,7 +58,7 @@
 ## 5. 编译 / 链接配方（PoC 验证过）
 
 ```sh
-SDK=$HOME/devecow/deveco_tools/sdk/default/openharmony/native
+SDK=$HOME/.harmonybrew/opt/ohos-sdk/native
 CC=$SDK/llvm/bin/aarch64-unknown-linux-ohos-clang
 STRIP=$SDK/llvm/bin/llvm-strip
 JNI=<repo>/Meowcraft/libs/meowcraftlib/src/main/cpp/meowcraftbridge   # jni.h, jni_md.h

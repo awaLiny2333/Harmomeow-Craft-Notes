@@ -9,7 +9,7 @@
 
 ## (a) SDK paths + version
 
-**SDK root:** `$HOME/devecow/deveco_tools/sdk/default/`
+**SDK root:** `$HOME/.harmonybrew/opt/ohos-sdk/`
 
 | Artifact | Path | Version |
 |---|---|---|

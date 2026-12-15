@@ -5,6 +5,7 @@
 - [GLFW净室桥-设计.md](GLFW净室桥-设计.md) — 净室重写 lwjgl GLFW stub + `libmeowcraftbridge.so`，去 Pojav/LGPL 与 `android/util`。
 - [SDL3桥接-设计.md](SDL3桥接-设计.md) — 真 SDL3 fork（pin `release-3.4.14` + 自写 ohos 驱动）解锁 MC 26.3+ 的方案与证据。
 - [SDL3适配-复盘.md](SDL3适配-复盘.md) — 26.3（SDL）适配全过程复盘（问题→根因→解）以及与 GLFW 那次的对照。
+- [shaderc-spv-full-export.md](shaderc-spv-full-export.md) — MC 26.4 的 SPV 着色器校验：`libshaderc.so` 必须导出 SPIRV-Tools C API 全量 `spv*`（静态链接死裁 15 个符号的修法与证据）。
 - [MC26.x渲染栈-差异分析.md](MC26.x渲染栈-差异分析.md) — 26.x 相对 ≤1.21 的渲染栈重写（多后端/帧图/Vulkan），解释 glthread 崩溃为何更易触发。
 - [Vulkan后端-实现与原理.md](Vulkan后端-实现与原理.md) — **权威机制 / 原理**：本机 ICD 实为 1.4 能力、仅按 1.2 档位裁剪**上报面**；五处机制（门控修面 / F66 / F69 / F72 / F73）+ 为什么必须 + 边界与未解。
 - [Vulkan后端-取证存档.md](Vulkan后端-取证存档.md) — **取证方法 / 设备事实 / 逐项读数**（功能自证 A/B/C、描述符/分块/传输阶段裁决、WSI 全链、踩坑与仪器链）；旧结案档（判 BLOCKED）[已归档](../../90-archive/Vulkan后端-跟进与结案.md)。

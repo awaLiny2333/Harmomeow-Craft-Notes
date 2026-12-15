@@ -13,6 +13,7 @@
 | OpenAL Soft 自编（`libopenal.so` 源码级收编） | [`openal-ohos.md`](openal-ohos.md) | 2026-09-09 实测通过（MC 1.21.10 音频） |
 | OpenAL OHAudio 后端（OpenSL→OHAudio 迁移，默认后端） | [`ohaudio-backend.md`](ohaudio-backend.md) | 2026-09-09 实测通过（MC 1.21.10 音频） |
 | FreeType 自编（`libfreetype.so` 源码级收编） | [`freetype-ohos.md`](freetype-ohos.md) | 2026-09-09 实测通过（MC 字体） |
+| JNA native 随包（MC 26.4 启动期硬加载，从 el1 加载） | [`jna-ohos.md`](jna-ohos.md) | 状态见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §5 第 13、30 条 |
 
 已归档的 `launcher.jar` 自编重建（Pojav 派生版）在 [`../90-archive/launcher-rebuild.md`](../90-archive/launcher-rebuild.md)。
 

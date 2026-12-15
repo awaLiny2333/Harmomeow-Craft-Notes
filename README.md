@@ -11,7 +11,7 @@
 
 1. [`00-current/项目总览与新人上手.md`](00-current/项目总览与新人上手.md) —— 定义、三个难点、端到端链路（App → `:game` → JVM → 桥 → 画面）、术语表。
 2. [`00-current/现状基线.md`](00-current/现状基线.md) —— 模块、native 产物、命名、关键定论。**唯一事实源**，与它冲突时以它为准。
-3. [`00-current/版本支持边界.md`](00-current/版本支持边界.md) —— MC 1.6.x–26.3 的三条切轴（LWJGL 1.13 / GL 1.17 / 窗口层 26.3）。
+3. [`00-current/版本支持边界.md`](00-current/版本支持边界.md) —— MC 1.6.x–26.4 的三条切轴（LWJGL 1.13 / GL 1.17 / 窗口层 26.3）+ 26.4 的 JNA/SPV 增量。
 4. [`20-design/render/渲染链-结论.md`](20-design/render/渲染链-结论.md) —— GL 与 Vulkan 两条渲染链。
 5. [`00-current/已知限制与待解.md`](00-current/已知限制与待解.md) —— 平台无解、已定案不做、未测量。
 
@@ -19,7 +19,7 @@
 
 ## 当前状态（一屏）
 
-- **支持窗口**：MC **1.6.x–26.3** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es / 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3。
+- **支持窗口**：MC **1.6.x–26.4** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es / 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3。
 - **运行时**：官方 OpenJDK 26 + legacy Java 8，自持、零黑箱。
 - **已实现**：原版 / Fabric / Forge（1.7–1.20.1）/ NeoForge（1.20.2+）应用内安装；桌面 GL / gl4es / Vulkan / SDL3 四种渲染后端；离线与微软账户；版本隔离、显示缩放、全屏、触屏与虚拟按键。
 - **限制与未决**：见 [`已知限制与待解.md`](00-current/已知限制与待解.md)。

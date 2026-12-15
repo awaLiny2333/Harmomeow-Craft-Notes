@@ -10,7 +10,7 @@
 > 边界：本文只覆盖**现代 LWJGL3 单代**。随包另有 **legacy LWJGL2 `liblwjgl.so`**（无后缀，服务 MC 1.6.x–1.12.2，
 > 见 [`LWJGL2自编-方案.md`](LWJGL2自编-方案.md)）与 **SDL3 `libSDL3.so`**（无后缀，tag `common`，服务 ≥26.3，
 > 见 [`SDL3桥接-设计.md`](../render/SDL3桥接-设计.md)）——与 `liblwjgl_343{,_opengl,_stb}.so` 命名正交。
-> 总支持窗口 **1.6.x–26.3**（[`../../00-current/版本支持边界.md`](../../00-current/版本支持边界.md)）。
+> 总支持窗口 **1.6.x–26.4**（[`../../00-current/版本支持边界.md`](../../00-current/版本支持边界.md)）。
 > 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md §5 第 9 条](../../00-current/现状基线.md)。
 
 ## 0. 现役：单代 3.4.3（关键事实）
@@ -129,9 +129,9 @@
   （1.21.10 亦走 3.4.3：`_343` 三件 + 3.4.x 兼容 shim）。
   > 历史：2026-09-10 时 1.21.10 曾用 gen=3.3.3、natives 为后缀式 `liblwjgl{,_opengl,_stb}_333.so`；整套命名于
   > 2026-09-14 改为世代号紧跟基名，旧 `_333` 代同日移除。
-- 现行 `meowlwjgls/libs/arm64-v8a/` 共 **12 so**：LWJGL 现代单代 **3**（`_343`）+ **legacy `liblwjgl.so`** + tinyfd
-  + **VMA `liblwjgl_vma.so`** + **SDL3 `libSDL3.so`** + `libshaderc.so` + `libspirv-cross.so` + **gl4es** + openal + freetype；
-  `natives.manifest` **12 项**（tag 仅 `3.4.3` 与 `common`）；无 SONAME 冲突。
+- 现行 `meowlwjgls/libs/arm64-v8a/` 共 **13 so**：LWJGL 现代单代 **3**（`_343`）+ **legacy `liblwjgl.so`** + tinyfd
+  + **VMA `liblwjgl_vma.so`** + **SDL3 `libSDL3.so`** + `libshaderc.so` + `libspirv-cross.so` + **gl4es** + openal + freetype + **JNA `libjnidispatch.so`（26.4 启动期）**；
+  `natives.manifest` **13 项**（tag 仅 `3.4.3` 与 `common`）；无 SONAME 冲突。
   （历史 2026-09-10～09-13：现代两代 6 + 其余 = **14 so**，manifest **12 项**。）
 - **legacy LWJGL2（2026-09-11）**：`liblwjgl.so` 走 `Sys.loadLibrary("lwjgl")`，服务 MC 1.6.x–1.12.2；
   1.6.4 / 1.7.10 / 1.8.9 / 1.12.2 实机进主界面/进世界/键鼠/聊天/全屏全通过（[`LWJGL2-legacy适配-复盘.md`](LWJGL2-legacy适配-复盘.md) §1）。

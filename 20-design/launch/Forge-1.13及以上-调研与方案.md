@@ -205,7 +205,7 @@ Forge 1.12.2 分支靠"**先把 `maven/**` 拷进去、下载时命中即跳**"�
 
 ### 4.3 natives 供给是"随包顶替"，不是"按规则解压"
 
-- 现代只有一代 **3.4.3**：jar 含 `lwjgl`(core)/`glfw`/`opengl`/`openal`/`stb`/`vulkan`/`freetype`/`tinyfd`（3.4.x 另加 `sdl`/`vma`/`spvc`/`shaderc`）；natives 12 项（`libs/meowlwjgls/libs/natives.manifest`）。
+- 现代只有一代 **3.4.3**：jar 含 `lwjgl`(core)/`glfw`/`opengl`/`openal`/`stb`/`vulkan`/`freetype`/`tinyfd`（3.4.x 另加 `sdl`/`vma`/`spvc`/`shaderc`）；natives 13 项（`libs/meowlwjgls/libs/natives.manifest`；含 JNA native，MC 26.4 启动期用）。
 - **没有 `liblwjgl_glfw.so` 是设计**：由自研桥 `libmeowcraftbridge.so` 提供全部 `nglfw*` 符号；命名/加载靠"世代号紧跟基名 + `MeowBundledNameMapper`"两处锁步。
 - **缺口**：① 无 `lwjgl-jemalloc`（模块与 native 都没有；靠 `-Dorg.lwjgl.system.allocator=system` 规避，`MinecraftLauncher.ets:275`）——香草实测可玩 ⇒ 香草不引用，**Forge/模组是否引用未证**；② **natives 不是按 `libraries[].natives` 解压**，而是"用随包同名库顶替"（`:541-551` 跳过一切 `org/lwjgl/*`，且无解压到 `<natives_directory>` 的步骤）⇒ 任何 Forge/模组引入的、我们未随包的 native 拿不到 ⇒ `UnsatisfiedLinkError`。
 - JNA native 已从随包摘除，而 Forge 1.17+ 的 json 显式 `-DmergeModules=jna-…` ⇒ 运行期是否真用 JNA **未证**。

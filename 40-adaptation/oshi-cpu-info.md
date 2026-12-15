@@ -4,7 +4,7 @@
 > 相关：[`../90-archive/supply-chain-retired/patchjna-agent.md`](../90-archive/supply-chain-retired/patchjna-agent.md)（历史：patchjna 曾做同类
 > oshi/JNA 适配，已退役）、[`../00-current/已知限制与待解.md`](../00-current/已知限制与待解.md)
 > 补丁/脚本：主仓库 `Harmomeow-Craft-Launcher/tools/oshi/README.md`（含工具集 README）
-> 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md §5 第 13 条](../00-current/现状基线.md)。
+> 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md](../00-current/现状基线.md)（JNA 于 2026-12-15 复归，见 §5 第 13 条）。
 
 ## 0. 一句话
 
@@ -57,7 +57,7 @@ getLogicalProcessorCount(), getProcessorIdentifier().getName().replaceAll("\\s+"
    | 6.4.5 / 6.4.10 | `Triplet<…, List<ProcessorCache>>` |
    | 6.6.5 / 6.9.0 | `Quartet<…, List<String>>` |
 
-> `libjnidispatch.so` 已于 2026-09-09 摘除（JNA 不再随包）；该合成拓扑不依赖 JNA。
+> `libjnidispatch.so` 于 2026-09-09 曾摘除、**2026-12-15 因 MC 26.4 的启动期 JNA 加载而复归**（随 `meowlwjgls` 放回 el1）；该合成拓扑本身不依赖 JNA，复归不影响它。见 [`jna-ohos.md`](jna-ohos.md)。
 
 > 为什么锁 6.6.5 起步：MC 1.21.10 的版本 json 依赖 `com.github.oshi:oshi-core:6.6.5`。
 

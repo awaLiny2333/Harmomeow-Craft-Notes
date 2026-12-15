@@ -81,7 +81,7 @@
 
 ## 五、现状与产物
 
-- **版本支持窗口**：**MC 1.6.x – 26.3**（2026-09-11 实测 26.3 可玩；下界经 legacy LWJGL2 + gl4es 下延，见 [`../lwjgl/LWJGL2-legacy适配-复盘.md`](../lwjgl/LWJGL2-legacy适配-复盘.md)）。见 [`../../00-current/版本支持边界.md`](../../00-current/版本支持边界.md)。
+- **版本支持窗口**：**MC 1.6.x – 26.4**（下界经 legacy LWJGL2 + gl4es 下延，见 [`../lwjgl/LWJGL2-legacy适配-复盘.md`](../lwjgl/LWJGL2-legacy适配-复盘.md)；26.3 的 SDL3 定型见本文，26.4 的 JNA/SPV 增量见 [`../../00-current/版本支持边界.md`](../../00-current/版本支持边界.md)）。
 - **新增随包**：`libSDL3.so`（fork 3.4.14）、`libshaderc.so`、`libspirv-cross.so`（`libs/meowlwjgls/libs/arm64-v8a/`，manifest tag `common`）；jar 增 `org.lwjgl.sdl`（+ `lwjgl-vma/spvc/shaderc`）。
 - **工具**：`tools/sdl/`（伪装工具链 + 补丁器 + 构建脚本 + `src/video/ohos` 驱动）、`tools/shaderc/`；`tools/lwjgl/install_natives.sh --sdl/--native`。
 - **研究报告**：`stuffs/research/sdl/reports/{text-input-mc263,mouse-grab-mc263,sdl-ohos-driver-contract,vulkan-mc263}.md`。

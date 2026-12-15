@@ -5,6 +5,7 @@
 
 > ⚠️ 本区是**只增不改的历史证据**，用于考古 / 复现，**不是当前真相**。
 > 当前命名 / 状态 / 定论见 [`../00-current/现状基线.md`](../00-current/现状基线.md)。
+> **路径迁移（2026-12-15）**：为移除已失效的本机路径，历史原文中的旧 SDK/工具链路径已统一替换为当前 Homebrew OHOS SDK（`~/.harmonybrew/opt/ohos-sdk/...`），`hdc` 路径同理；**版本号、工具行为等历史数据保持当时原样**，请结合日期阅读。
 > **现状补充**：Pojav/Amethyst/HOML 血统已全部清除；黑盒原生三件套与 mobileglues / NG-GL4ES 翻译层均已退役，现用净室自编件（`libmeowcraftbridge.so` / 自编 gl4es）。
 
 ## 目录

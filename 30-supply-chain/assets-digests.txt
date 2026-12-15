@@ -1,4 +1,5 @@
 # Runtime assets digest (SBOM baseline)
+# SBOM revision: v47 (2026-12-15) — 67 bundled so; libshaderc.so rebuilt for MC 26.4 SPV (68 spv*); libjnidispatch.so switched to tools/jna build (JNA 5.15.0 + libffi 3.4.4)
 
 Digests are of the **repo / recipe outputs** (files in the repo tree).
 When the meowjre HSP is packed, native libs are **stripped**, so the copies
@@ -65,7 +66,7 @@ c457e5797eaf97e51ad4a869499af404e1b60909638dca0669bde9d1a577d506  libs/meowjrele
 31524b2c632838ec4b5abea4907a5131f1f5c9ae64e1449b7750b15cb7abf0ba  libs/meowjrelegacy/libs/arm64-v8a/libverify.so
 e179bbd994d77f7a1012453cf1e8269f9381f42572c2c727a9769170e1f1ee0c  libs/meowjrelegacy/libs/arm64-v8a/libzip.so
 342a6a0a353ab66b34fee7600640d4b09e70675051539fce3af42bf2cf345215  entry/src/main/resources/rawfile/meow_jre_legacy.tar.gz [32,333,885 B; 第二套 JRE（Java 8 / legacy）数据 tar（Temurin 8 jdk8u504-b01 + 自编件）；data token 1.8.0_504-b01-r1]
-## meowlwjgls HAR native (libs/meowlwjgls/libs/arm64-v8a/, 12 so = LWJGL modern single generation 3.4.3 (generation tag right after the base: liblwjgl_343{,_opengl,_stb}.so) + legacy LWJGL2 + SDL3/shaderc/spirv-cross/tinyfd/vma + gl4es + openal + freetype)
+## meowlwjgls HAR native (libs/meowlwjgls/libs/arm64-v8a/, 13 so = LWJGL modern single generation 3.4.3 (generation tag right after the base: liblwjgl_343{,_opengl,_stb}.so) + legacy LWJGL2 + SDL3/shaderc/spirv-cross/tinyfd/vma + gl4es + openal + freetype + JNA native)
 e41fe6b927f3d6605548473a6468000855ab9ad9239ef8d6ad988a3b2e0f1167  libs/meowlwjgls/libs/arm64-v8a/libfreetype.so [self-built: tools/freetype, FreeType 2.13.3; .text/.rodata == old ext]
 2a6fcf990b4da92d71dc44e09cdc22d12991bfa9468ac52310015d921ed20161  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_343.so [self-built LWJGL core @3.4.3 + F2 alignment clamp (musl posix_memalign EINVAL for alignment < sizeof(void*)); exports 2207; linked libffi 3.8.0; pre-F2 was 16298280..]
 e1f1413b8be099895b093aa5bcfe171ba96fdd9ae6d347d0a665b20d74d836ce  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_343_opengl.so [self-built: LWJGL opengl @3.4.3; exports 2270]
@@ -75,7 +76,8 @@ fececaeea7f785c8f47a9b4f804421b3922524f0c2df87419d21256a680b2d6c  libs/meowlwjgl
 f2b126caa061b91d43ca71c1b01949b458c5d6cd7db8aec40014989398c2e95e  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_tinyfd.so [self-built: tools/lwjgl, LWJGL tinyfd; eagerly loaded by MC>=1.22; gen-agnostic]
 479a619f99d0f74023a4361c3863976b21ca3dad4c0cac304b0b76cbe7335002  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_vma.so [self-built PRISTINE VMA (recipe tools/lwjgl/build_lwjgl_vma.sh --release; manifest tag `common`); libc++ statically linked, DT_NEEDED=libc.so only; the --diagnostic build (64cba35f..) is NOT shipped]
 5fe4d5d44517d8f4bd1a37c5cef76518a977b7ca4e2f97b13bb81791c8d01e59  libs/meowlwjgls/libs/arm64-v8a/libSDL3.so [self-built: tools/sdl, SDL3 fork release-3.4.14 + ohos video/mouse driver + Vulkan WSI (SDL_ohosvulkan.c) + window-focus events + clipboard write (SDL_ohosclipboard.c) + URL opener (src/misc/ohos/SDL_sysurl.c) + motion/button diagnostics 2026-09-23 (WARP-ignored hard 1/s gate; exitgrab keeps cLast when win==NULL so sync retries); 2,054,656 B; MC>=26.3]
-0cff346503fc23ccd84e12c56a817a114f0a8cbf9435adc55e12603d8101c6ed  libs/meowlwjgls/libs/arm64-v8a/libshaderc.so [self-built: tools/shaderc; renderpearl MC>=26.3]
+38f301ba4fe67b687542871a3371d748c6f5bc4ffe5facafccbf4258e21dd2e9  libs/meowlwjgls/libs/arm64-v8a/libshaderc.so [self-built: tools/shaderc; renderpearl MC>=26.3; 2026-12-15 rebuilt with -Wl,--undefined force-export: 68 spv* (official set), 55 SPV required; 7,816,960 B; 26.4 SPV validation]
+b8f4c4e8d650cb8625ebc0a0211ec5c57c80cfa8f93a761f55c6dff1be3bd854  libs/meowlwjgls/libs/arm64-v8a/libjnidispatch.so [self-built: tools/jna, JNA 5.15.0 native (ABI 7.0.2) + bundled libffi 3.4.4; 145,024 B; DT_NEEDED only libc.so; 69 Java_com_sun_jna_* exports; MC 26.4 NativeLibrariesBootstrap.loadJNA; 2026-12-15 switched from the 2026-09-09 PoC]
 93ad99077aad8fa59dfe3b253ea783b2d3484894d0bbf34b195e526d505f71d7  libs/meowlwjgls/libs/arm64-v8a/libspirv-cross.so [self-built: tools/shaderc; MC>=26.3]
 60f57b387bd8d62c52cfd8044dfd1d41e3f223187ac3d89fa5ced88bf952269b  libs/meowlwjgls/libs/arm64-v8a/libgl4es.so [当前随包件：tag 2026-10-21-fog-identity-state（恒等雾归一化 ⇒ 修 1.16.5 主菜单文字全黑），1,297,272 B；self-built: tools/gl4es --delta deltas/glcore；serves legacy/≤1.16 (FPE) 与 1.17–1.21.x (core, MEOW_GL3)；验收见 现状基线 §5 第 26 条]
 ## meowcraft_extras jars (entry rawfile -> cacheDir/mc-cp)  [bundle name: meowcraft_extras.tar.gz]

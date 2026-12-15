@@ -1,17 +1,17 @@
 # el1 逐 so 名录（per-so catalog）
 
-> 对象：**66 个随包 so** = **29** 自编现代 JRE（`meowjre`，已收编 2026-09-12；口径 = `libs/meowjre/libs/arm64-v8a/` 实际 `.so` 数 = 26 官方 OpenJDK 26.0.2.1（glibc）件原地 patch + 3 自编 `libc6.so`/`libjli.so`/`libjvm.so`，**含** `libc6`/`libjli`） + **25** 第二套 JRE（`meowjrelegacy` = **Java 8 / legacy**；`libs/meowjrelegacy/libs/arm64-v8a/`；Eclipse Adoptium Temurin 8 数据件 + 自编 musl `libjvm.so` 与 `libc6`/`libjli` 等桥接件，配方 = 主仓 `tools/jre8/`） + **12** 自编组件：**现代单代 LWJGL 3.4.3 ×3** / legacy LWJGL2 `liblwjgl.so` / `liblwjgl_tinyfd.so` / **VMA `liblwjgl_vma.so`** / `libgl4es.so` / SDL3 `libSDL3.so` / `libshaderc.so` / `libspirv-cross.so` / `libopenal.so` / `libfreetype.so`，运行时部署于两套 JRE HSP 的 el1 `/data/storage/el1/bundle/{meowjre,meowjrelegacy}/libs/arm64`
+> 对象：**67 个随包 so** = **29** 自编现代 JRE（`meowjre`，已收编 2026-09-12；口径 = `libs/meowjre/libs/arm64-v8a/` 实际 `.so` 数 = 26 官方 OpenJDK 26.0.2.1（glibc）件原地 patch + 3 自编 `libc6.so`/`libjli.so`/`libjvm.so`，**含** `libc6`/`libjli`） + **25** 第二套 JRE（`meowjrelegacy` = **Java 8 / legacy**；`libs/meowjrelegacy/libs/arm64-v8a/`；Eclipse Adoptium Temurin 8 数据件 + 自编 musl `libjvm.so` 与 `libc6`/`libjli` 等桥接件，配方 = 主仓 `tools/jre8/`） + **13** 自编组件：**现代单代 LWJGL 3.4.3 ×3** / legacy LWJGL2 `liblwjgl.so` / `liblwjgl_tinyfd.so` / **VMA `liblwjgl_vma.so`** / `libgl4es.so` / SDL3 `libSDL3.so` / `libshaderc.so` / `libspirv-cross.so` / `libopenal.so` / `libfreetype.so` / **JNA native `libjnidispatch.so`**，运行时部署于两套 JRE HSP 的 el1 `/data/storage/el1/bundle/{meowjre,meowjrelegacy}/libs/arm64`
 > （各 HAR 的 native 静态并入对应 HSP 目录）：
 > - **meowjre JRE 29**：`libs/meowjre/libs/arm64-v8a/`
 > - **meowjrelegacy JRE 25**：`libs/meowjrelegacy/libs/arm64-v8a/`
-> - **组件 12**：`libs/meowlwjgls/libs/arm64-v8a/`
+> - **组件 13**：`libs/meowlwjgls/libs/arm64-v8a/`
 >
-> `libc++_shared.so` **不在仓库源树**，由 NDK/构建期注入（工具链运行时组件，性质同 `libc.so`，**无需自持**；服务 libopenal 与我们的 libmeowjrebridge）。
+> `libc++_shared.so` **不在仓库源树**，由 NDK/构建期注入（工具链运行时组件，性质同 `libc.so`，**无需自持**；服务 libopenal、libshaderc、libspirv-cross 与我们的 libmeowjrebridge）。
 >
 > 加载机制三合一：① JVM 自 dlopen（`OHOS_DL_DIR`）② Java `System.loadLibrary`（java.library.path）
 > ③ LWJGL/JNA loader（org.lwjgl.librarypath / jna.boot.library.path）。
 > 来源：JRE 组 29 = **自编/魔改（官方 OpenJDK 26.0.2.1 glibc 件原地改 `.dynstr` + 自编 `libc6.so`/`libjli.so`/`libjvm.so`）**；自编 `libjli`/`libjvm` 源 = 官方 26.0.2.1 发布同一 commit（更新仓 `openjdk/jdk26u` `jdk-26.0.2.1-ga` @ `d55edf1cba61…`）；
-> 组件组 12（现代单代 LWJGL 3.4.3 `_343`×3 / legacy LWJGL2 `liblwjgl.so` / `liblwjgl_tinyfd.so` / VMA `liblwjgl_vma.so` / `libgl4es.so` / `libSDL3.so` / `libshaderc.so` / `libspirv-cross.so` / `libopenal.so` / `libfreetype.so`；旧 `_333` 三件已于 2026-09-14 移除）均为**自编**（见 [`provenance-master.md`](provenance-master.md) §3）；LWJGL 早期随包的旧件已被自编件替换。
+> 组件组 13（现代单代 LWJGL 3.4.3 `_343`×3 / legacy LWJGL2 `liblwjgl.so` / `liblwjgl_tinyfd.so` / VMA `liblwjgl_vma.so` / `libgl4es.so` / `libSDL3.so` / `libshaderc.so` / `libspirv-cross.so` / `libopenal.so` / `libfreetype.so` / JNA `libjnidispatch.so`；旧 `_333` 三件已于 2026-09-14 移除）均为**自编**（见 [`provenance-master.md`](provenance-master.md) §3）；LWJGL 早期随包的旧件已被自编件替换。
 > 溯源见 [`provenance-master.md`](provenance-master.md) §3-§4。
 
 ## A. JRE 组（meowjre，29 个 = 26 官方 OpenJDK 26.0.2.1 glibc 件原地 patch + 3 自编 `libc6`/`libjli`/`libjvm`；自编件对齐官方源 `jdk26u` `jdk-26.0.2.1-ga`）
@@ -65,8 +65,8 @@ libjavajpeg.so（JPEG codec）、libmlib_image.so（图像加速）、liblcms.so
 
 > ⚠️ **与 meowjre 组的同名件**：本组与 meowjre 组有多个**同名但 `.dynstr`/哈希不同**的件（是 Java 8 那套的对应件；两套件各自在自己 HSP 里）⇒ **勿跨套混装**；组件类件（gl4es / lwjgl 等）在**两个 HSP 各有一份副本**，换件时**两个 HSP 都要同步**（见主仓 `工程与规范.md` §二 3.1）。
 
-## B. 组件组（meowlwjgls，12 个；MC 运行时外围，Java 动态加载）
-> 现代 LWJGL **单代 3.4.3**（服务 1.13–1.21.x 与 ≥1.22；旧的 3.3.3 代已于 **2026-09-14 移除**，缺失成员由 overlay-3.4.3 的 5 个 3.4.x shim 补齐）；另有 legacy LWJGL2 `liblwjgl.so`（1.6.x–1.12.2）与 gen-agnostic 件（`tinyfd`/`vma`/`gl4es`/`SDL3`/`shaderc`/`spirv-cross`，manifest tag `common`）。
+## B. 组件组（meowlwjgls，13 个；MC 运行时外围，Java 动态加载）
+> 现代 LWJGL **单代 3.4.3**（服务 1.13–1.21.x 与 ≥1.22；旧的 3.3.3 代已于 **2026-09-14 移除**，缺失成员由 overlay-3.4.3 的 5 个 3.4.x shim 补齐）；另有 legacy LWJGL2 `liblwjgl.so`（1.6.x–1.12.2）与 gen-agnostic 件（`tinyfd`/`vma`/`gl4es`/`SDL3`/`shaderc`/`spirv-cross`/JNA `libjnidispatch`，manifest tag `common`）。
 > 同处**扁平目录**（hvigor 只打包 `libs/<abi>/*.so` 顶层），靠**世代号紧跟基名**（现仅 `_343`，即 `liblwjgl_343{,_opengl,_stb}.so`）+ 官方 `bundledLibrary.nameMapper` 在启动期选名（命名由 `install_natives.sh` 铺名 / `MeowBundledNameMapper` 查名两处锁步，见
 > [`../20-design/lwjgl/LWJGL3世代管理-方案.md`](../20-design/lwjgl/LWJGL3世代管理-方案.md) §7）。
 
@@ -83,17 +83,18 @@ libjavajpeg.so（JPEG codec）、libmlib_image.so（图像加速）、liblcms.so
 | liblwjgl_vma.so | **VMA 内存分配器（自编；tag `common`；`--release` 纯净件；sha `479a619f…`；`DT_NEEDED` 仅 libc，libc++ 静态链入）** | `org.lwjgl.util.vma`（LWJGL ≥3.4.x；MC 的**所有** Vulkan 分配） | Vulkan 显存分配（`vmaCreateAllocator`/`vmaCreateBuffer`/…）；LibVma 无 override key ⇒ 缺件硬失败 "Failed to create VMA allocator"。配方 `tools/lwjgl/build_lwjgl_vma.sh`（默认 release；诊断版不随包） |
 | libgl4es.so | **gl4es v1.1.7（自编；tag `common`；**当前随包件 sha `60f57b38…`**（自证 tag `2026-10-21-fog-identity-state`，1,297,272 B；把 EXP/EXP2 + `density==0` 的「恒等雾」归一化成 fog-off 变体，并让生成器消费归一化状态 ⇒ 修 1.16.5 主菜单文字全黑；实机验收 2026-10-21 通过。上一版 = `993672d9…`〔双 GL 上下文「显示列表 id 撞号」根因修复版 + 收尾加固（`glGenLists()` 占位检测由看值改看键 + 新增 `gl4es_glListReserved` ⇒ 修"两个 EGL 上下文发出同一批 display list id"，FML splash 第二上下文 + 主上下文撞号/顶替；另硬化 `list.c` `mode_inits` 深拷贝 + OOM 分支 `mode_init_cap = 0`、`gl4es.c` `glGenLists()` 扫描+插入套 `glgenlists_lock`、`drawing.c` `GL_QUADS` 立即路径索引缓存三处加锁〔含补的第三处 `glMultiDrawArrays`〕），自证 tag `2026-10-01-ctxlistid2`，1,292,568 B；**实机验收已通过（2026-10-01；含 `shared ctx created` 病态条件 + 四症状正常）**；supersedes `444bc805…`〔v47「显示列表 id 撞号」修复版（无本轮收尾加固），自证 tag `2026-10-01-ctxlistid`，2026-10-01, 1,292,568 B〕、`35a81e4c…`〔每 EGL 上下文隔离 glstate 版（tls3：+ M-2 可观测化 warn，共享语义不变），自证 tag `2026-09-30-ctxiso-tls3`，2026-09-30, 1,292,568 B〕、`ea15f779…`〔每 EGL 上下文隔离 glstate 版（tls2），自证 tag `2026-09-29-ctxiso-tls2`，2026-09-29, 1,292,568 B〕、`f5c2d61f…`〔每 EGL 上下文隔离 glstate 版（tls），自证 tag `2026-09-29-ctxiso-tls`，2026-09-29, 1,292,568 B〕、`5c01567d…`〔雾兜底版，自证 tag `2026-09-29-fogfix-reentrant`，2026-09-29, 1,259,800 B〕、`87fc358b…`〔自证 tag `2026-09-29-cleanup`，2026-09-29, 1,260,408 B〕与 `f96d54a5…`〔r16 = 雾改动前历史基准，2026-09-27, 1,255,704 B〕〕；`SONAME=libGL.so.1`，`DT_NEEDED` 仅 libc）** | 桥（gl4es 后端 / **GL3 core 后端**）/ LWJGL2 `extgl` 取址 | 桌面 GL 1.x/2.x → 原生 GLES 翻译层（FPE；服务 ≤1.16 含 legacy）**＋ GL 3.2/3.3 core → 原生 GLES 3.2（1.17–1.21.x，env `MEOW_GL3`；着色器经 shaderc/SPIRV-Cross 翻译，见 `运行时环境变量.md`）** |
 | libSDL3.so | **SDL3 fork `release-3.4.14` + 自研 `ohos` 驱动（自编；tag `common`；sha `5fe4d5d4…`）** | `org.lwjgl.sdl`（LWJGL ≥3.4.x） | MC 26.3 视频/输入后端（含 Vulkan WSI、焦点事件、剪贴板写、打开网址）；`DT_NEEDED` libnative_window/libc（EGL/GL/pasteboard 运行时 dlopen） |
-| libshaderc.so | **shaderc @2c8cae7（自编；tag `common`；sha `0cff3465…`）** | `org.lwjgl.util.shaderc.Shaderc` | MC 26.3 `renderpearl` 着色器编译；glslang/SPIRV-Tools 静态并入 |
+| libshaderc.so | **shaderc @2c8cae7（自编；tag `common`；sha `38f301ba…`，7,816,960 B）** | `org.lwjgl.util.shaderc.Shaderc`、`org.lwjgl.util.shaderc.SPV` | MC 26.3+ `renderpearl` 着色器编译；**26.4 起 SPV 着色器校验**（SPIRV-Tools C API 全量导出：68 个 `spv*`，官方集合一致；构建强制保留 15 个被静态链接裁掉的成员） |
 | libspirv-cross.so | **SPIRV-Cross @6c09849（自编；tag `common`；sha `93ad9907…`）** | `org.lwjgl.util.spvc.Spvc` | MC 26.3 `renderpearl` SPIR-V 转换 |
 | libopenal.so | **OpenAL Soft 1.24.3（自编；sha `fececaee…`；默认 OHAudio 后端，见 [`../40-adaptation/ohaudio-backend.md`](../40-adaptation/ohaudio-backend.md)）** | org.lwjgl.openal | MC 音频；DT_NEEDED libohaudio/libOpenSLES/libc++_shared |
 | libfreetype.so | **FreeType 2.13.3（自编；[`../40-adaptation/freetype-ohos.md`](../40-adaptation/freetype-ohos.md)）** | LWJGL freetype 绑定 | MC 字体光栅化 |
+| libjnidispatch.so | **JNA 5.15.0 native（自编；tag `common`；sha `b8f4c4e8…`；ABI 7.0.2；145,024 B；`DT_NEEDED` 仅 libc.so；69 个 `Java_com_sun_jna_*` 导出；2026-12-15 由 `tools/jna` 产出）** | `com.sun.jna.Native`（JNA jar 来自游戏 libraries；`jna.boot.library.path` → 选中 JRE 的 el1） | MC 26.4 启动期 `NativeLibrariesBootstrap.loadJNA()` 的 native dispatch 库；JNA 5.19.1 期望 7.0.4，major/minor 7.0 兼容 |
 
 > 目录由 `tools/lwjgl/install_natives.sh` 治理（`libs/meowlwjgls/libs/natives.manifest`：tag → 文件名 + sha256）；**勿手工增删/改名**。
 
-> `libjnidispatch.so` 已于 2026-09-09 **摘除**（JNA 不再随包；仅 oshi 用、且 oshi 已改为合成拓扑。见 [`jna-analysis.md`](../90-archive/supply-chain-retired/jna-analysis.md)）。
+> `libjnidispatch.so` 于 2026-09-09 曾摘除；**2026-12-15 复归**（MC 26.4 启动期 `NativeLibrariesBootstrap.loadJNA()` 硬要 JNA，native 必须在 el1 可加载）。机制见 [`../40-adaptation/jna-ohos.md`](../40-adaptation/jna-ohos.md)；**当前随包件已换为 2026-12-15 `tools/jna/` 产物**（JNA 5.15.0 + 自带 libffi 3.4.4；sha `b8f4c4e8…`，145,024 B；已重做两个 HSP；换装后 26.4 复验待确认）。2026-09-09 PoC（sha `7f7ce2ea…`）是 26.4 首次验证件。
 
 ## 备注
-- **口径与复算**：A 段（现代 JRE）= `主仓/libs/meowjre/libs/arm64-v8a/*.so`（29）；A′ 段（第二套 JRE / Java 8）= `主仓/libs/meowjrelegacy/libs/arm64-v8a/*.so`（25）；B 段（组件）= `主仓/libs/meowlwjgls/libs/arm64-v8a/*.so`（12）。复算并逐行核对：`sha256sum 主仓/libs/*/libs/arm64-v8a/*.so`（三目录合计 66）。
+- **口径与复算**：A 段（现代 JRE）= `主仓/libs/meowjre/libs/arm64-v8a/*.so`（29）；A′ 段（第二套 JRE / Java 8）= `主仓/libs/meowjrelegacy/libs/arm64-v8a/*.so`（25）；B 段（组件）= `主仓/libs/meowlwjgls/libs/arm64-v8a/*.so`（13）。复算并逐行核对：`sha256sum 主仓/libs/*/libs/arm64-v8a/*.so`（三目录合计 67）。
 - strip 无 .comment；个别带 GNU build-id 可作比对锚：libopenal=f4be7661…、
   libc++_shared=e6d9b144…（libc++_shared 为构建期注入）。
 - 自研 so（libmeowjrebridge / libmeowcraftbridge / libmeowassets）不在本清单（CMake 产物，见 [`provenance-master.md`](provenance-master.md)）。

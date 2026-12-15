@@ -322,7 +322,7 @@ onSurfaceChanged → surfaceChanged(id,800,800)   ← HOML 写死 800×800（res
 
 ## 8. 环境与工具情报（可复用）
 
-- **hdc**：`$HOME/devecow/deveco_tools/sdk/default/openharmony/toolchains/hdc`
+- **hdc**：`$HOME/.harmonybrew/opt/ohos-sdk/toolchains/hdc`
   （`hdc` 裸命令不可用；用绝对路径）。本机 2in1 无线调试，**开发机 = 运行机**（当前 shell 所在
   即 hdc 连上的那台鸿蒙 PC）。⚠️ **hdc 端口重启后会变，勿写死**，用 `devecocli device list`
   或 `./hdc list targets` 现查。

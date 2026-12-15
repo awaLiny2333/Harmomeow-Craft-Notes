@@ -1,6 +1,7 @@
 # JNA / libjnidispatch 调研（自编 vs 摘除）
 
 > 📦 **已归档（2026-09-09）**：JNA/libjnidispatch 已从随包剔除，本文为历史档案（非现状）。
+> **后记（2026-12-15）**：MC 26.4 启动期强制加载 JNA，`libjnidispatch.so` 已复归随包；首次验证走本报告的 PoC 路线，同日已收编为 `tools/jna/` 配方并换装为配方产物。现行见 [`../../40-adaptation/jna-ohos.md`](../../40-adaptation/jna-ohos.md)。
 > 现状见 [`../../30-supply-chain/provenance-master.md`](../../30-supply-chain/provenance-master.md)。
 
 > 日期：2026-09-09 ｜ 状态：**已摘除**（自编可行但收益≈0；改摘除，2026-09-09 实机验证 F3 仍 `20x`）

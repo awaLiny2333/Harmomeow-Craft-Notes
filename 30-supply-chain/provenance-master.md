@@ -1,12 +1,13 @@
 # 技术资产溯源总表（Master Provenance）
 
 > 本表 = 随包件与自编件的来源 / 分级 / 收编路线（2026-09-10 全量重写；2026-09-18 补 F2/VMA）：
-> 支持窗口 **MC 1.6.x – 26.3**（2026-09-11 实测定案）。新增自编件：legacy LWJGL2（`liblwjgl.so`，1.6.x–1.12.2）、
+> 支持窗口 **MC 1.6.x – 26.4**（1.6.1–26.4 release；26.4 由 2026-12-15 用户实机验证，Fabric Loader 0.20.1）。新增自编件：legacy LWJGL2（`liblwjgl.so`，1.6.x–1.12.2）、
 > `libgl4es.so`（≤1.16）、`libSDL3.so` + `libshaderc.so` + `libspirv-cross.so`（≥26.3）、`liblwjgl_tinyfd.so`、legacy oshi 1.1。
+> **2026-12-15（26.4 适配）**：JNA native `libjnidispatch.so` 复归随包（13 个组件之一；MC 26.4 启动期硬加载 JNA），当日由 `tools/jna` 重建并替换（JNA 5.15.0 + 自带 libffi 3.4.4）；`libshaderc.so` 强制导出 SPIRV-Tools C API 全量 68 个 `spv*`（26.4 SPV 校验）。
 > LWJGL 现代**单代 3.4.3**（2026-09-14 由「两代并存 3.3.3 + 3.4.3」收敛；服务 1.13–1.21.x 与 ≥1.22，缺失成员靠 5 个 3.4.x 兼容 shim）+ OpenAL Soft **1.24.3**（`ALC_SOFT_system_events`）+ LWJGL core 链 **libffi 3.8.0**。
 > **范围**：除用户游戏文件夹（stuffs/.minecraft）外的全部随包/自研资产。
 > **2026-09-30 补 §4.2**：把**从网络下载的产物**（随包 ASM 9.9.1 ×5 / 重建的 extras tar / 取证的 6 份 Forge installer）逐条记 **URL + 日期 + 官方 sha1 + 实测 sha256 + 落盘 + 是否随包 + 校验方式**（照 URL 可重下逐字节复核）。
-> 依据：本目录 digest（**v45**）/ 逐 so 名录、`../20-design/`、`../40-adaptation/`、历次实机验证日志。口径见 §1。
+> 依据：本目录 digest（**v47**）/ 逐 so 名录、`../20-design/`、`../40-adaptation/`、历次实机验证日志。口径见 §1。
 > **血统声明**：Pojav / Amethyst / HOML-HomoLauncher **血统已全部清除**；`ref/PojavLauncher_iOS`、`ref/Amethyst-Android` 仅作**工作区外部参照**，不入仓库、不随包。
 
 ## 1. 分级口径
@@ -32,7 +33,8 @@
    liblwjgl_tinyfd.so      ← tools/lwjgl：LWJGL tinyfd（gen-agnostic，tag common；MC ≥1.22 启动期 eager load）
    libgl4es.so             ← tools/gl4es：gl4es v1.1.7 OHOS 自编（桌面 GL 1.x/2.x → 原生 GLES；服务 ≤1.16 及 legacy）
    libSDL3.so              ← tools/sdl：SDL3 fork release-3.4.14 + 自研 ohos 驱动（服务 ≥26.3）
-   libshaderc.so / libspirv-cross.so ← tools/shaderc：shaderc + SPIRV-Cross 自编（≥26.3 renderpearl）
+   libshaderc.so / libspirv-cross.so ← tools/shaderc：shaderc + SPIRV-Cross 自编（≥26.3 renderpearl；libshaderc 自 26.4 起强制导出全部 68 个 spv*）
+   libjnidispatch.so       ← tools/jna：JNA 5.15.0 源码 + 自带 libffi 3.4.4 自编（2026-12-15 换装；sha b8f4c4e8…）；native ABI 7.0.2，仅链 libc.so；2026-09-09 PoC（7f7ce2ea…）为首次 26.4 验证件
    libffi.a                ← tools/lwjgl/build_libffi.sh：上游 libffi 3.8.0 OHOS 交叉编译（LWJGL ≥3.4 依赖）
    libopenal.so            ← tools/openal：OpenAL Soft 1.24.3 OHOS 移植（默认 OHAudio 后端）
    libfreetype.so          ← tools/freetype：FreeType 2.13.3 自编（zlib only）
@@ -52,7 +54,7 @@
    libhilog_ndk / libace_napi / librawfile / libz / libnative_window* 等 SDK 库
 
 ⑤ 已退役（git/锚点留档）
-   旧 libpojavexec/libhoml_bridge/libdriver_helper（原生三件套）、libjnidispatch(JNA)、
+   旧 libpojavexec/libhoml_bridge/libdriver_helper（原生三件套）、~~libjnidispatch(JNA)~~（2026-12-15 随 26.4 适配复归，见 §2/§3）、
    mobileglues / NG-GL4ES 黑盒系（已由自编 gl4es 取代）、
    launcher.jar / gson-for-launcher.jar（净室 meow.launcher + 其 shade 后的 gson；2026-10-01 随方案 A「MeowLauncher 退役」整体移除）、
    patchjna_agent.jar、jsr305.jar、tools/patch_pojav_libname.py、tools/repack_*_extras.py
@@ -73,7 +75,8 @@
 | **liblwjgl_tinyfd.so** | `tools/lwjgl/build_lwjgl_natives.sh`（gen-agnostic 段） | LWJGL `modules/lwjgl/tinyfd` 的 `tinyfiledialogs.c` + 生成 JNI → OHOS 交叉编（无后缀，tag `common`） | 上游 **LWJGL 3.4.3**（BSD-3）内置 tinyfiledialogs（Zlib） |
 | **libgl4es.so** | `tools/gl4es/build_gl4es_meow.sh` + `gl4es_ohos.toolchain.cmake` | 上游 v1.1.7 → OHOS 交叉编（`NOX11/NOEGL/NO_INIT_CONSTRUCTOR`；`libGL.so.1`→`libgl4es.so`）→ 断言固定管线与 dlsym 导出、`DT_NEEDED` 仅 libc | 上游 **ptitSeb/gl4es v1.1.7**（MIT） |
 | **libSDL3.so** | `tools/sdl/build_sdl_meow.sh` + `patch_sdl_ohos.py` | SDL fork `release-3.4.14` + 自研 `ohos` 视频/鼠标驱动（接入桥共享状态块）OHOS clang/CMake → 断言驱动/导出 | 上游 **libsdl-org/SDL release-3.4.14**（Zlib） |
-| **libshaderc.so / libspirv-cross.so** | `tools/shaderc/build_shaderc_meow.sh` | 钉修订的 shaderc/glslang/SPIRV-Tools/SPIRV-Headers/SPIRV-Cross → OHOS clang/CMake（依赖静态并入）→ strip | 上游 **google/shaderc @2c8cae7**、**KhronosGroup/SPIRV-Cross @6c09849**（Apache-2.0） |
+| **libshaderc.so / libspirv-cross.so** | `tools/shaderc/build_shaderc_meow.sh` | 钉修订的 shaderc/glslang/SPIRV-Tools/SPIRV-Headers/SPIRV-Cross → OHOS clang/CMake（依赖静态并入；26.4 起 shaderc 链接加 `-Wl,--undefined=…` 强制导出 15 个 SPIRV-Tools C API 符号，导出 68 个 `spv*`）→ strip | 上游 **google/shaderc @2c8cae7**、**KhronosGroup/SPIRV-Cross @6c09849**（Apache-2.0） |
+| **libjnidispatch.so** | `tools/jna/build_jna_meow.sh` + `rebuild_for_meowcraft.sh`（**当前随包件即 2026-12-15 配方产物**，已替换 2026-09-09 PoC） | JNA 5.15.0 源码 + JNA 自带 libffi 3.4.4 → OHOS clang 直编（native ABI 7.0.2，仅链 `libc.so`）；JNI 常量头由 `gen_headers.py` 生成；配方两次重建一致（`b8f4c4e8…`，145,024 B）；26.4 换装后复验待确认 | 上游 **JNA 5.15.0**（Apache-2.0 分支；内含 libffi 3.4.4 MIT） |
 | **oshi-overrides ×10** | `tools/oshi/patch_oshi.py` / `patch_oshi_legacy.py` + `build_oshi_meow.sh` / `build_oshi_legacy_meow.sh` | 对 9 个现代 oshi 版本 + **legacy oshi 1.1** 打"CPU 拓扑合成"补丁（规避 `/proc/cpuinfo` 在沙箱不可读）→ 确定性 pack → 入 rawfile `oshi-overrides/`；运行时按版本覆盖 MC 自带 oshi | 上游 **oshi**（MIT）5.7.4 / 5.7.5 / 5.8.2 / 5.8.5 / 6.2.2 / 6.4.5 / 6.4.10 / 6.6.5 / 6.9.0 + legacy **1.1**（commit `4047d5be65`） |
 | **gson-for-launcher.jar**（**已退役 2026-10-01**，历史留档） | `tools/relocate_gson.py` | 取官方 gson jar → 重定位 `com.google.gson`→`meow.gson`（类条目 + 常量池引用）→ 改名成员 | 上游 **gson 2.13.1**（Apache-2.0；Maven 官方坐标，sha1 `853ce06c…`）；HOML 转手副本与其**逐字节相同** |
 | **asm9/*.jar（随包 ASM 9.9.1 ×5）** | Maven Central 官方下载（逐件 `.sha1` 校验）+ `tools/lwjgl/pack_extras.py` | 从 `https://repo1.maven.org/maven2/org/ow2/asm/<artifact>/9.9.1/<artifact>-9.9.1.jar` 取 5 件（`asm`/`asm-analysis`/`asm-commons`/`asm-tree`/`asm-util`），逐件下 `.sha1` 校验并与本机树 `stuffs/test-forge/libraries/org/ow2/asm/9.9.1/*` `cmp` 逐字节一致 → `pack_extras.py --jar asm9/<name>=<path>` 组进 extras tar（**`asm9/` 子目录**，不落平铺面） | 上游 **ASM 9.9.1**（BSD-3；module 名 `org.objectweb.asm{,.tree,.tree.analysis,.commons,.util}`，与 9.7.1 一致）；用途见 `MinecraftLauncher.needsAsmOverride` |
@@ -192,6 +195,6 @@
 ## 7. 指针与运行布局
 - **网络下载产物来源（URL/日期/官方 sha1/实测 sha256/落盘/是否随包）**：见 §4.2。
 - 逐 so 名录：[`per-so-catalog.md`](per-so-catalog.md)；SBOM/校验和：[`assets-digests.txt`](assets-digests.txt)（**当前 SBOM**）。
-- 运行资产：el1 `meowjre/libs/arm64/`（JRE **29**〔口径见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §1：含 `libc6`/`libjli`〕 + 自研桥/jrebridge）；`meowlwjgls/libs/arm64-v8a/`（**12 so**：现代 LWJGL 单代 3（`_343`）+ legacy `liblwjgl.so` + `liblwjgl_tinyfd.so` + VMA `liblwjgl_vma.so` + SDL3 + shaderc + spirv-cross + gl4es + openal + freetype；`natives.manifest` **12 项**，tag 仅 `3.4.3` 与 `common`；旧 `_333` 三件已于 2026-09-14 移除）；
+- 运行资产：el1 `meowjre/libs/arm64/`（JRE **29**〔口径见 [`../00-current/现状基线.md`](../00-current/现状基线.md) §1：含 `libc6`/`libjli`〕 + 自研桥/jrebridge）；`meowlwjgls/libs/arm64-v8a/`（**13 so**：现代 LWJGL 单代 3（`_343`）+ legacy `liblwjgl.so` + `liblwjgl_tinyfd.so` + VMA `liblwjgl_vma.so` + SDL3 + shaderc + spirv-cross + gl4es + openal + freetype + JNA `libjnidispatch.so`；`natives.manifest` **13 项**，tag 仅 `3.4.3` 与 `common`；旧 `_333` 三件已于 2026-09-14 移除）；
   rawfile（entry）：`meowcraft_extras.tar.gz`（**1 jar（LWJGL）+ 随包 ASM 9.9.1 ×5**：`lwjgl-3.4.3.jar`〔现代单代〕+ `asm9/{asm,asm-analysis,asm-commons,asm-tree,asm-util}-9.9.1.jar`〔子目录，启动期覆盖实例声明的旧 ASM〕；`lwjgl-3.3.3.jar` 已于 2026-09-14 退役；`launcher.jar`/`gson-for-launcher.jar` 已于 **2026-10-01** 随 MeowLauncher 退役移除；tarball **6 members，12,403,320 B，sha256 `7c8aa392…`**）+ `meow_jre.tar.gz`（JRE 数据）+ `oshi-overrides/`（**10**）。
 - 设计/流程档：[`launcher净室-设计.md`](../90-archive/launcher净室-设计.md)、[`GLFW净室桥-设计.md`](../20-design/render/GLFW净室桥-设计.md)、[`LWJGL3自编-阶段1历史.md`](../90-archive/LWJGL3自编-阶段1历史.md)、`../40-adaptation/*`。

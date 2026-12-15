@@ -151,7 +151,7 @@ native 探针（`meowneoprobe`）、探针数据层（`NeoInstallProbe.ets`）�
 ## 9. 证据台账
 
 - 文档 documentId（摘）：`开发指南/Ability_Kit_程序框架服务/应用模型/进程模型/process-model-stage`；`.../Native子进程开发指导/创建_终止Native子进程_C_C/capi-nativechildprocess-development-guideline`；`API参考/.../C_API/头文件/native_child_process_h/capi-native-child-process-h`；`.../C_API/模块/ChildProcess/capi-childprocess`；`API参考/.../Stage模型能力的接口/ohos_app_ability_childProcessManager_子进程管理_/js-apis-app-ability-childprocessmanager`；`API参考/.../ohos_app_ability_startOptions/...`；`FAQ/程序框架/程序框架_Ability/*`（34/29/112/65/4）。
-- 头文件：`$HOME/devecow/deveco_tools/sdk/default/openharmony/native/sysroot/usr/include/{AbilityKit/native_child_process.h, background_process_manager/background_process_manager.h, transient_task/transient_task_api.h}`；d.ts：`ets/api/@ohos.app.ability.{childProcessManager,ChildProcessOptions,contextConstant}.d.ts`、`.../StartOptions.d.ts`。
+- 头文件：`$HOME/.harmonybrew/opt/ohos-sdk/native/sysroot/usr/include/{AbilityKit/native_child_process.h, background_process_manager/background_process_manager.h, transient_task/transient_task_api.h}`；d.ts：`ets/api/@ohos.app.ability.{childProcessManager,ChildProcessOptions,contextConstant}.d.ts`、`.../StartOptions.d.ts`。
 - 本仓：`module.json5:65`、`JvmLauncher.ets:56,67-78`、`GameLauncher.ets:24-125`、`meowjrebridge.cpp:116-458`、`jre_launcher.cpp:239-289`、`GameProcessScanner.ets:13-17`。
 
 ## 10. 2026-09-27 复核：phone 侧无解（仅「进程内单 VM」一条路）
