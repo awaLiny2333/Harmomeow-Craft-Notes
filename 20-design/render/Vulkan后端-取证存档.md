@@ -172,6 +172,31 @@ formats 9 个、**presentModes = MAILBOX + FIFO（无 IMMEDIATE）**。
 ⚠️ `vkCreateSurfaceOHOS(instance, {window=NULL}, …)` **直接 SIGSEGV**（真实现、无 NULL 校验）⇒ 必须传活着的 `OHNativeWindow*`。
 ⚠️ 入口进程 UIAbility.onCreate 里做这类 native 调用会直接崩 ⇒ 必须走**组件内**的 `await import('meowjre')`。
 
+### 3.9 26.4 + Iris：`vertexPipelineStoresAndAtomics`（2026-12-15）
+
+- **设备实测**：通过 `/system/lib64/libvulkan.so` 查询物理设备 Maleoon 916。`vkGetPhysicalDeviceFeatures` 返回
+  `vertexPipelineStoresAndAtomics=0`，同时 `fragmentStoresAndAtomics=1`、`shaderStorageImageWriteWithoutFormat=1`、
+  `independentBlend=1` 等。用同一 physical device 调 `vkCreateDevice`：`pEnabledFeatures` 仅置该位 `=1` ⇒
+  `rc=-8`（`VK_ERROR_FEATURE_NOT_PRESENT`）；全 0 基线 ⇒ `rc=0`。切分后的 ICD 中该字段由 `.rodata` 硬编码
+  （相邻 4 位为 `occlusionQueryPrecise=1, pipelineStatisticsQuery=0, vertexPipelineStoresAndAtomics=0,
+  fragmentStoresAndAtomics=1`），`vkCreateDevice` 对 feature index 25 显式拒绝 ⇒ **不是** post-1.2 的“实现存在、上报被裁”，
+  而是本机 Vulkan 栈不接受启用该 core feature。
+- **Iris 侧**：`iris-fabric-1.12.4+mc26.4` 的 `net.irisshaders.iris.mixin.MixinVulkanFeatureSets` 把
+  `Minecraft and Iris Vulkan requirements` 无条件加入 `requiredFeatureSets()` = base required set +
+  `IRIS_RENDERING`（`independentBlend`、`fragmentStoresAndAtomics`、`vertexPipelineStoresAndAtomics`、
+  `shaderStorageImageWriteWithoutFormat`）+ `DESCRIPTOR_HEAP`。`enableShaders=false` 或空 `shaderPack` 只会让 Iris
+  进入 `setShadersDisabled()`，不会跳过该 feature set；没有 config / 系统属性可关闭。Iris 无 shaderpack 时 world
+  pipeline 走 vanilla；目前内置 shader 没有 vertex-stage storage 写入，该要求是为任意 shaderpack 的
+  vertex/tessellation/geometry stage storage 写入与 atomics 兜底。
+- **26.4 日志**：2026-12-15 的 62-mod（含 Iris）运行在此 feature 缺失后 `Failed to create backend Vulkan`，
+  自动回退 OpenGL/Zink；同日禁用 Iris 的 58-mod 运行是 native Vulkan（`Using graphics backend Vulkan`），
+  完整日志 22:40–23:12（约 32 分钟）正常退出，窗口/缩放测试通过，未见 C6 或 backend 失败；
+  `F69 map full` 共 49 条、最终 `evict#82000`。日志见
+  `Harmomeow-Craft-Launcher/.logs/This PC-1797344986-hilog.txt`（Iris 回退）与
+  `Harmomeow-Craft-Launcher/.logs/This PC-1797347553-hilog.txt`（无 Iris 原生 Vulkan 完整日志）。
+- **结论**：不要在 shim 层伪造；需要厂商驱动支持，或上游 Iris 改为按实际 shaderpack/管线条件要求。详见
+  [`已知限制与待解.md`](../../00-current/已知限制与待解.md) §A10。
+
 ---
 
 ## 4. 我踩过的坑（后人别再踩）
