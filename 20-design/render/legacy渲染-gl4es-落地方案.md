@@ -98,7 +98,7 @@
     `set_getprocaddress(eglGetProcAddress → dlsym(RTLD_DEFAULT) → dlsym(GLES))` + `set_getmainfbsize` →
     `initialize_gl4es()`（**必须 context 已 current**）；`LIBGL_*` 仅 gl4es 模式设置。
   - ArkTS `RendererPolicy`：**profile 永远按版本**（`<1.17` compat / `≥1.17` core），后端覆盖只切 lib/env；
-    逐版本「渲染后端」下拉（推荐 / OpenGLv4 / GL4ES(兼容)）持久化到实例目录内 `<gameRoot>/versions/<id>/.hmmcraft/instance-settings.json`（[`../launch/实例设置存储-方案.md`](../launch/实例设置存储-方案.md) §3.1）。
+    逐版本「渲染后端」下拉（推荐 / OpenGLv4 / GL4ES（低版本 / 兼容） / Vulkan）持久化到实例目录内 `<gameRoot>/versions/<id>/.hmmcraft/instance-settings.json`（[`../launch/实例设置存储-方案.md`](../launch/实例设置存储-方案.md) §3.1）；2026-12-16 起「推荐」在 ≥26.3 默认 Vulkan、GL4ES 仅低版本 / 兼容。
 - **三个关键坑（复现必读）**：
   1. GLES 后端必须用**原生** `/system/lib64/libGLESv3.so`；`ndk/libGLESv2.so` 那条会崩（`glCheckFramebufferStatus` 返回 0）。
   2. **NOEGL 下必须 `set_getprocaddress()`**（gl4es 文档明示）；不设则跳过硬件探测（"unknown renderer"）→ **渲染全黑**。
