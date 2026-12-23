@@ -199,7 +199,7 @@ Forge 1.12.2 分支靠"**先把 `maven/**` 拷进去、下载时命中即跳**"�
 
 ### 4.2 Java 8 × LWJGL3 × gl4es FPE 组合从未真机验证
 
-这是 **1.13–1.16.5 的唯一必经组合**：LWJGL 轴在 1.13 切到 LWJGL3（单代 3.4.3），GL 后端轴在 1.17 才切到 core ⇒ 1.13–1.16 必须是 **Java 8 + LWJGL3 3.4.3 + gl4es FPE**。
+这是 **1.13–1.16.5 的组合**：LWJGL 轴在 1.13 切到 LWJGL3（单代 3.4.3），GL 后端轴在 1.17 才切到 core ⇒ 1.13–1.16 默认必须是 **Java 8 + LWJGL3 3.4.3 + gl4es FPE**。**2026-12-24 更新**：1.16.x 在 2in1/tablet 的自动档改走系统桌面 GL（OpenGLv4 compat + GL_QUADS 兼容）；1.13–1.15.x 与无桌面 GL 设备仍为 gl4es FPE（见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 35 条）。
 三件各自都验过（Java8+Lwjgl2 实机；JRE26+Lwjgl3+FPE 实机；Java8+FPE 实机），**合起来没验过**——legacy JRE 的日志对象全是 1.6.4/1.7.10/1.12.2（LWJGL2 实例）。
 代码级可行性有二处旁证：`ref/lwjgl3-3.4.3/README.md` 明写"LWJGL 3 requires Java 8 or later"，`MemoryBackend` 有 Java 8 用的 `MemoryBackendUnsafeLegacy` 后端，我们的 overlay 也是 `javac --release 8`（`tools/lwjgl/build_lwjgl_jar.sh:208`）。但**真机为零证据**。
 
@@ -214,13 +214,13 @@ Forge 1.12.2 分支靠"**先把 `maven/**` 拷进去、下载时命中即跳**"�
 
 | 后端 | 适用 | 状态 |
 |---|---|---|
-| gl4es **FPE** | legacy 1.6.x–1.12.2 与 **≤1.16.x** | 实机可用 |
+| gl4es **FPE** | legacy 1.6.x–1.12.2 与 **≤1.16.x**（1.16.x 的 2in1/tablet 自动档另走 OpenGLv4 compat） | 实机可用 |
 | 系统桌面 GL（`libmeowglguard` → `libGLv4.so` = Mesa 25.0.1 Zink，GL 4.2 core/compat） | **≥1.17**（2in1/tablet） | 实机可用 |
 | gl4es **core**（`MEOW_GL3`，GL 3.2/3.3 core → 原生 GLES 3.2） | **≥1.17**（无桌面 GL 的设备） | 实机可用（r9/tls2） |
 | Vulkan（MC 原生 + 自研 `libmeowvulkan.so` shim） | **仅 MC ≥26.2** | 实机 70–80 FPS（26.3） |
 
 硬约束：**MC 1.17.1–1.19.4 要 GL 3.2 core，1.21.10/1.21.11 升到 GL 3.3 core**（含 UBO/`glMapBufferRange`/fence/instancing）⇒ gl4es FPE 对 ≥1.17 **结构性不可用**；1.13–1.16 反过来只能用 FPE（GLES 无固定管线）。
-⇒ Forge ≥1.13 的落点：**1.13–1.16.5 只有 FPE 一条路；≥1.17 走桌面 GL core 或 gl4es core**。
+⇒ Forge ≥1.13 的落点：**1.13–1.15.x 只有 FPE 一条路；1.16.x 的 2in1/tablet 自动档可走桌面 GL compat（GL_QUADS 兼容）；≥1.17 走桌面 GL core 或 gl4es core**。
 未验面：gl4es core 的 1.18.x / 1.20.x 其余 / 1.21.11（含 GL 3.3 core + UBO 世代）与性能；core 档还有"静默 no-op 陷阱"（`已知限制与待解.md` C8/C9/C10）。
 
 ### 4.5 平台限制
@@ -267,7 +267,7 @@ Forge 1.12.2 分支靠"**先把 `maven/**` 拷进去、下载时命中即跳**"�
 
 **准备**
 1. 三个样本都让 HMCL 把库落在**应用实际使用的那个游戏根目录**下（我们的 `-cp` 与 `-DlibraryDirectory` 都指向 `<gameRoot>/libraries`）。HMCL 的实例布局即可——我们的 resolver 同时读 `inheritsFrom` 与 HMCL `patches[]`。
-   - 样本 A = **Forge 1.16.5**（世代 ①；同时覆盖 §4.2 的 Java8 × LWJGL3 × gl4es FPE 组合）
+   - 样本 A = **Forge 1.16.5**（世代 ①；同时覆盖 §4.2 的 Java8 × LWJGL3 组合；桌面自动档 OpenGLv4 compat，其余 gl4es FPE）
    - 样本 B = **Forge 1.20.1**（世代 ②；覆盖真树 cp + `-p` + `mergeModules`）
    - 样本 C（可选）= **Forge 1.21.1**（世代 ③；验 §3.3 的"平铺 vs 真树"）
 2. 用当前 HEAD 构建并部署应用（阶段 0 不加代码，但要用与本文行号基准 `8e46d50` 一致的构建）。

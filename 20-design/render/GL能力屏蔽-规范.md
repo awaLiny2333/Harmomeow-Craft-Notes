@@ -46,7 +46,7 @@
 **实现位置（排查用；覆盖关系契约表在 [`../../00-current/运行时环境变量.md`](../../00-current/运行时环境变量.md) §1.2）**：
 `meowjrebridge.cpp` 的 setenv 顺序 —— ① 桥内默认 `229–304` · ②③ 启动器拼行 + 用户文本 `308–333`（每行打
 `extra render env: K=V` 日志）· ④ GL guard 失效安全 `376–379`（同时打 WARN）；启动器拼行在 `GameLauncher.ets`
-的 `renderEnv`（顺序：`GALLIUM_THREAD` → `MEOW_GUARD_SYNC` → `MEOW_GL_QUADS`〔仅 1.16.5 GLv4〕→ 屏蔽行 → 用户文本）✓。
+的 `renderEnv`（顺序：`GALLIUM_THREAD` → `MEOW_GUARD_SYNC` → `MEOW_GL_QUADS`〔仅 1.16.x GLv4〕→ 屏蔽行 → 用户文本）✓。
    ⚠️ **两种入口影响的层数不同**：**env = 两层总闸**（启动器从它派生 Mesa 那半 ✓）；
    `-Dmeow.maskExtensions`（走「额外 JVM 参数」）**只驱动 ①**（与 env **并集**、只加不减；Mesa 那半看不到
    JVM 属性 ✗）⇒ 想两层都生效就写 env ✓。

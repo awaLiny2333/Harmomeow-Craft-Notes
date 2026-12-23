@@ -14,6 +14,6 @@
 - [GL能力屏蔽-规范.md](GL能力屏蔽-规范.md) — 能力屏蔽的四条硬规则 / 操作步骤 / 禁止清单 / 边界（从 1.21.1 崩溃档拆出的维护者规范）。
 - [GL33到GLES32-后端-方案.md](GL33到GLES32-后端-方案.md) — **一份 `libgl4es.so` 通吃 MC 1.6.x–1.21.x**：≤1.16/legacy 走 FPE，1.17–1.21.x 新增"GL 3.2/3.3 core → 原生 GLES 3.2"后端（无系统桌面 GL 的出路）；含入口映射、着色器翻译、名字表、里程碑与风险（2026-09-22 立项）。
 - [gl4es固定管线雾-取证与修复.md](gl4es固定管线雾-取证与修复.md) — **1.7.10 + OptiFine「Fog: Fast」⇒ 世界全透明/零碎面片**的取证与修复：雾 uniform **只在立即模式上传、显示列表回放从不上传**（⇒ 只被区块用到的变体雾 uniform 恒为 GL 零值 ⇒ 全世界刷成雾色）；已修管线，**真凶（雾数学/取值空间）另计**；含 `[fogtrace]` 追踪开关、三版教训（含"写未绑定程序会毁别人 uniform"）与用户侧可用解（Fog: Fancy/Off）。
-- [1.16.5-QUADS与Sodium修复.md](1.16.5-QUADS与Sodium修复.md) — **1.16.5 的 GL_QUADS 兼容与 Sodium 0.2.0 修复**：OpenGLv4（GL guard）的 GL_QUADS→三角形索引转换/MDI 影子与回退边界，gl4es FPE 的 `GL_UNSIGNED_SHORT` 放行、`glMultiDrawArrays` 笔误修复与按 `glstate` 隔离的静态 GPU EBO 快速路径。
+- [1.16.5-QUADS与Sodium修复.md](1.16.5-QUADS与Sodium修复.md) — **1.16.x 的 GL_QUADS 兼容与 Sodium 0.2.0 修复**：OpenGLv4（GL guard）的 GL_QUADS→三角形索引转换/MDI 影子与回退边界，gl4es FPE 的 `GL_UNSIGNED_SHORT` 放行、`glMultiDrawArrays` 笔误修复与按 `glstate` 隔离的静态 GPU EBO 快速路径。
 
 上级索引见 [`../README.md`](../README.md)。

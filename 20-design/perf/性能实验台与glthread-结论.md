@@ -39,7 +39,7 @@ FPS 随「显示缩放」N（渲染分辨率 = 窗口 / N）：
 
 **根因**：Mesa **`tc_texture_subdata` 不做客户端数据同步拷贝**，把客户端像素指针原样转发给 `zink_buffer_subdata`，TC flush（在 Render 线程）时读**已释放**的客户端缓冲 ⇒ UAF（崩溃落在 `libgallium+0xE26CC4` 调 `memcpy` 读野指针）。详见 [`../render/MC26.x渲染栈-差异分析.md`](../render/MC26.x渲染栈-差异分析.md) §5。
 
-**修复（应用侧）= GL guard 转发层**：native `libmeowglguard.so` 作 LWJGL 的 OpenGL 库（`-Dorg.lwjgl.opengl.libname`），对**贴图上传家族 8 个入口**做后置同步；`MEOW_GUARD_SYNC` **按 MC 版本自动**（**1.16.5（强制 OpenGLv4）与 1.17–1.21.x 免同步**，其余每次 `flush`）；线程化渲染为**「编辑版本」里的逐版本 Toggle（默认开）**，**对桌面 GL 与 GL4ES 后端都生效**（GL4ES 的 GLES 后端也是 Mesa ⇒ Zink）。设计与实机证据见 [`glthread-GL-guard-方案.md`](glthread-GL-guard-方案.md)；上游修复建议见 [`glthread崩溃-Bug报告.md`](glthread崩溃-Bug报告.md)。
+**修复（应用侧）= GL guard 转发层**：native `libmeowglguard.so` 作 LWJGL 的 OpenGL 库（`-Dorg.lwjgl.opengl.libname`），对**贴图上传家族 8 个入口**做后置同步；`MEOW_GUARD_SYNC` **按 MC 版本自动**（**1.16.x（走 OpenGLv4）与 1.17–1.21.x 免同步**，其余每次 `flush`）；线程化渲染为**「编辑版本」里的逐版本 Toggle（默认开）**，**对桌面 GL 与 GL4ES 后端都生效**（GL4ES 的 GLES 后端也是 Mesa ⇒ Zink）。设计与实机证据见 [`glthread-GL-guard-方案.md`](glthread-GL-guard-方案.md)；上游修复建议见 [`glthread崩溃-Bug报告.md`](glthread崩溃-Bug报告.md)。
 
 > 本文曾据"应用侧不可修"的判定登记平台限制 **A7**；该判定已被应用侧 GL guard 取代（A7 转为已修复）。当前口径见 [现状基线.md §5 第 16 条](../../00-current/现状基线.md)。
 
