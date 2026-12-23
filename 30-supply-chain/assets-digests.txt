@@ -1,5 +1,5 @@
 # Runtime assets digest (SBOM baseline)
-# SBOM revision: v50 (2026-12-23) — 67 bundled so; libgl4es.so r2 keeps 24-bit depth (GL_OES_depth24) for 1.16.5 clouds; libshaderc.so exports MC 26.4 SPV (68 spv*); libjnidispatch.so is the tools/jna build (JNA 5.15.0 + libffi 3.4.4); libSDL3.so rebuilt for 26.3/26.4 startup/resize (2026-12-15) and EGL rebuild failure recovery (2026-12-16)
+# SBOM revision: v51 (2026-12-24) — 67 bundled so; libgl4es.so r2-sodium-ebo2 keeps 24-bit depth (GL_OES_depth24) and ships the 1.16.5/Sodium 0.2.0 GL_QUADS static-EBO fast path; libshaderc.so exports MC 26.4 SPV (68 spv*); libjnidispatch.so is the tools/jna build (JNA 5.15.0 + libffi 3.4.4); libSDL3.so rebuilt for 26.3/26.4 startup/resize (2026-12-15) and EGL rebuild failure recovery (2026-12-16)
 
 Digests are of the **repo / recipe outputs** (files in the repo tree).
 When the meowjre HSP is packed, native libs are **stripped**, so the copies
@@ -79,7 +79,7 @@ f2b126caa061b91d43ca71c1b01949b458c5d6cd7db8aec40014989398c2e95e  libs/meowlwjgl
 38f301ba4fe67b687542871a3371d748c6f5bc4ffe5facafccbf4258e21dd2e9  libs/meowlwjgls/libs/arm64-v8a/libshaderc.so [self-built: tools/shaderc; renderpearl MC>=26.3; 2026-12-15 rebuilt with -Wl,--undefined force-export: 68 spv* (official set), 55 SPV required; 7,816,960 B; 26.4 SPV validation]
 b8f4c4e8d650cb8625ebc0a0211ec5c57c80cfa8f93a761f55c6dff1be3bd854  libs/meowlwjgls/libs/arm64-v8a/libjnidispatch.so [self-built: tools/jna, JNA 5.15.0 native (ABI 7.0.2) + bundled libffi 3.4.4; 145,024 B; DT_NEEDED only libc.so; 69 Java_com_sun_jna_* exports; MC 26.4 NativeLibrariesBootstrap.loadJNA; 2026-12-15 switched from the 2026-09-09 PoC]
 93ad99077aad8fa59dfe3b253ea783b2d3484894d0bbf34b195e526d505f71d7  libs/meowlwjgls/libs/arm64-v8a/libspirv-cross.so [self-built: tools/shaderc; MC>=26.3]
-9ef67483b1410c684b3d9040b130befafa6576b2298d24897c08b0d7de8416f6  libs/meowlwjgls/libs/arm64-v8a/libgl4es.so [当前随包件：tag 2026-12-23-depth24-r2（保留 24 位深度缓冲 ⇒ 修 1.16.5 云层 Z-fighting；RBO/查询 24/16），1,283,776 B；self-built: tools/gl4es --delta deltas/glcore；serves legacy/≤1.16 (FPE) 与 1.17–1.21.x (core, MEOW_GL3)；验收见 现状基线 §5 第 26 条]
+247e01df2d94e88347aad649b86cc228236ac4caf1467ebbc077f59b7633e891  libs/meowlwjgls/libs/arm64-v8a/libgl4es.so [当前随包件：tag 2026-12-23-depth24-r2-sodium-ebo2（24 位深度 + 1.16.5/Sodium 0.2.0 GL_QUADS 静态 EBO 快路径），1,287,872 B；self-built: tools/gl4es --delta deltas/glcore；serves legacy/≤1.16 (FPE) 与 1.17–1.21.x (core, MEOW_GL3)；验收见 现状基线 §5 第 26 条]
 ## meowcraft_extras jars (entry rawfile -> cacheDir/mc-cp)  [bundle name: meowcraft_extras.tar.gz]
 # lwjgl-3.4.3 = Maven release + clean-room overlay; asm9 = Maven Central 9.9.1
 970dbec847d2736d55a1a8a60ef8690592e0722d0da31fb5ab59845c2d7db606  lwjgl-3.4.3.jar [window-focus polling in the GLFW stub (tools/lwjgl/deltas); plus GL_VERSION-derived version groups, honest guards, capability-mask interface, NUL-safe self-evidence; 6185 classes; 12,953,332 B]

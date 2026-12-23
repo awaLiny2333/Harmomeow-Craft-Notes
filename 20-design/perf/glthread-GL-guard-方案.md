@@ -103,8 +103,10 @@ guard: texSubImage2D #1 16x16 … #40000 1x1 … #80000 32x32   glthread=1 sync=
 
 **收口（已落地）**：
 
-- `RendererPolicy.guardNeedsSync(mcVersion)`：**仅 ≤1.21.x → 不同步**（注入 `MEOW_GUARD_SYNC=none`，守卫退化为
-  纯透传、glthread 照开）；**其余（1.22–25.x、≥26.x、认不出/legacy）→ 每次 `flush`**。即"仅 ≤1.21.x 免这笔正确性税"。
+- `RendererPolicy.guardNeedsSync(mcVersion)`：**1.16.5（强制 OpenGLv4）与 1.17–1.21.x → 不同步**（注入
+  `MEOW_GUARD_SYNC=none`，守卫退化为纯透传、glthread 照开）；**其余（<1.17 的其它 legacy 版本、1.22–25.x、
+  ≥26.x、认不出）→ 每次 `flush`**。1.16.5 的例外来自 GLv4 下 ~1130 次/秒动画纹理上传的实测：`glFlush()`
+  占去约 65% 帧时间；其余 legacy 仍保守同步。
 - **逐版本「线程化渲染」开关**（用户 2026-09-14 收敛：**撤掉高级选项里的全局开关**，只留逐版本——
   "高级选项管默认"那套是多余的，逐版本一个开关更直白）：编辑面板一个 **Toggle（开 / 关，默认开）**；
   **桌面 GL 与 GL4ES 后端生效**（2026-09-26 起）—— 其它后端只是灰化提示，仍允许用户编辑、值照存，只是启动时不生效。
