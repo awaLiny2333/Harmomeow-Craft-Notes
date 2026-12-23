@@ -33,7 +33,7 @@
 | GL 翻译层 | gl4es（自编，v1.1.7，`tools/gl4es/`）；运行时 `libgl4es.so` | 桌面 GL→GLES；`glXGetProcAddressARB` 返回**它自己的**每个 `gl*` 符号（已核实） |
 | 平台 GL | Mesa 25.0.1 + **Zink**（GL→Vulkan，Maleoon 916）；原生 GLES `libGLESv3.so`（ES 3.2） | 实测 renderer = `GL4ES using zink Vulkan 1.2` |
 | OHOS SDK | `/data/service/hnp/ohos-sdk.org/ohos-sdk_26.0.0.18/ohos/native` | clang wrapper = `aarch64-unknown-linux-ohos-clang`；**无** `llvm-strip`/`llvm-readelf` |
-| 短命工具（研究用，未随包） | 当时为 `$HOME/deveco/mcdump/cfdump.py`（**现不在本机**） | 纯 Python class 解析器（`javap` 在本机 SIGSEGV）——用于读 MC 字节码，可重建；现存同类工具见工作区根 `stuffs/research/jar_class_dump.py`、`stuffs/research/mc_class_probe.py` |
+| 短命工具（研究用，未随包） | 当时为 `$HOME/deveco/mcdump/cfdump.py`（**现不在本机**） | 纯 Python class 解析器（`javap` 在本机 SIGSEGV）——用于读 MC 字节码，可重建；现存同类工具见工作区根 `stuffs/research/mc/tools/jar_class_dump.py`、`stuffs/research/mc/tools/mc_class_probe.py` |
 
 **反汇编 MC 的方法**（后续查 MC 行为时复用）：`javap` 不可用 → 用纯 Python 解析 `.class`，读常量池/方法体；
 三个版本的 `Minecraft` 混淆名：1.12.2 `bib`、1.8.9 `ave`、1.7.10 `bao`。

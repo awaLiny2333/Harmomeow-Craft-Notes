@@ -89,7 +89,7 @@
 
 ## 六、回归审查（2026-09-11，子 agent 全面 code review）
 
-针对本次 26.3 全部改动做了一次全面 review（报告 `stuffs/research/code-review-26.3.md`），重点排查**对旧架构（GLFW ≤26.2）与其他部分的兼容**。
+针对本次 26.3 全部改动做了一次全面 review（报告 `stuffs/research/sdl/reports/code-review-26.3.md`），重点排查**对旧架构（GLFW ≤26.2）与其他部分的兼容**。
 
 ### 已修（确定性安全项）
 - **启动兜底**：`GameWindow` 等首个 `onSurfaceChanged` 拿真实客户区尺寸再启动；新增 **1.5s 超时兜底**（`LAUNCH_FALLBACK_MS`）避免回调不来时"永不启动"。

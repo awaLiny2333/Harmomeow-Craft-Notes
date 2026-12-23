@@ -76,8 +76,8 @@ T2 的语义保真（旧 `stbir_resize_uint8` 的通道语义）与**实机回�
 
 ## 6. 副产（可复用工具）
 
-`stuffs/research/`：`mc_lwjgl_compat_check.py`（已收入 `tools/lwjgl/`）、`jar_class_dump.py`、
-`mc_lwjgl_ref_scan.py`、`mc_lwjgl_api_scan.py`。
+`stuffs/research/mc/tools/`：`jar_class_dump.py`、`mc_lwjgl_ref_scan.py`、`mc_lwjgl_api_scan.py`
+（`mc_lwjgl_compat_check.py` 已收入 `tools/lwjgl/`）。
 
 **方法论**：*改代际 / 换依赖前，先做成员级全量核对* —— 比"跑一把看看"便宜，且能直接定位到
 "缺哪几个成员"。

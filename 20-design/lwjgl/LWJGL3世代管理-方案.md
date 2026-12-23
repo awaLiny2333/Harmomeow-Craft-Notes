@@ -113,7 +113,7 @@
   Unsafe accessor 改包级、stb `stbir_*` 全族换名）经全量核对，**MC 都不用**。
 - **未知点清零**：唯一真未知 = "MC 到底调不调被删的 API"，已被上表锁死；余下只有 shim 的**语义保真**与**实机回归**。
   独立复核结论：5 个 shim 与官方 3.4.3/3.3.3 源**逐行比对 = 纯新增、语义等价**（详见 [`../../90-archive/LWJGL3单代收敛-决策依据.md`](../../90-archive/LWJGL3单代收敛-决策依据.md) §8）。
-- **副产（可复用工具）**：`mc_lwjgl_compat_check.py` 已收入 `tools/lwjgl/`；同源 `jar_class_dump.py` / `mc_lwjgl_ref_scan.py` / `mc_lwjgl_api_scan.py` 留 `stuffs/research/`。
+- **副产（可复用工具）**：`mc_lwjgl_compat_check.py` 已收入 `tools/lwjgl/`；同源 `jar_class_dump.py` / `mc_lwjgl_ref_scan.py` / `mc_lwjgl_api_scan.py` 留 `stuffs/research/mc/tools/`。
   **方法论** = *改代际 / 换依赖前，先做成员级全量核对* —— 比"跑一把看看"便宜，且能直接定位"缺哪几个成员"。
 
 ## 4. `EXTRAS_VERSION`（换 tar 内容必递增）
