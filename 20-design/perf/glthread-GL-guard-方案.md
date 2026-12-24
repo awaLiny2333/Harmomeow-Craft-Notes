@@ -21,6 +21,7 @@
   3. 导出 `glGetError` / `glGetString` / `glGetIntegerv`（透传，满足 LWJGL 必需入口）。
 - **桥侧**：`meowjrebridge.cpp` 预 dlopen 目标为 `libmeowglguard.so`（在 screen init 前，保证 GL 符号全局）；`-Dorg.lwjgl.opengl.libname` 与「libname 必须 == rendererSo」自检同步；`MEOWCRAFT_RENDERER` 语义不变（GL 后端/profile 仍走 EGL/桥，不依赖装载名）。
 - **gl4es 路径不经过 guard**：guard 只挂桌面 GL 路径（`openglv4`）。回滚 `RENDERER_LIB` → `RENDERER_LIB_REAL_GL` 会丢掉 QUADS 兼容层，不推荐用于 legacy compat（优先按 §2.5 回滚）。
+- **路径不变量（必须遵守）**：**只要渲染后端是 `openglv4`，GL proc 取址就必须经过 `libmeowglguard.so`**。guard 是桌面 GLv4 的统一取址入口；任何新增/变更的窗口层、SDL 版本或 GL 加载方式都不得绕过它。26.4 的 `SDL_GL_LoadLibrary((ByteBuffer)null)` 曾使 SDL 直接使用系统 `libGLv4.so`、绕过 guard（26.3 因传入 LWJGL provider 的 guard 路径而未受影响）；现由 SDL 的 `OHOS_GL_LoadLibrary` 在 `MEOWCRAFT_RENDERER=openglv4` 时统一走 guard（无论 `path` 为空还是传入 guard 路径），并在 EGL init 前打开/校验 guard；`path` 为空且非 `openglv4` 仅打印告警、不改行为。机制见 [`桥接-设计.md`](../render/sdl3/桥接-设计.md) §2.10，验收见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 41 条。**注意**：走 guard 不等于所有版本都 flush；同步策略仍按版本表（`guardNeedsSync` / `MEOW_GUARD_SYNC`）决定（1.16.x 与 1.17–1.21.x 为 `none`，26.x 为 `flush`，1.15.x 为 smart preflush）。
 
 ## 2. 当前同步策略与行为
 
@@ -33,6 +34,7 @@
   - `flush`：**quads 版本** = smart preflush（draw 后首次上传前 `glFlush` 一次；连续上传不重复 flush）；**非 quads 路径** = 每次上传后 `glFlush`；
   - `finish`：每次上传后 `glFinish`（最稳、stall）。
 - 用户「额外渲染环境变量」拼在启动器注入之后 ⇒ 用户 `MEOW_GUARD_SYNC=...` 优先（要强制同步写 `MEOW_GUARD_SYNC=flush`）。
+- **运行期自证**：首次实际执行同步时 guard 打一次 `guard: first texture-upload sync executed (<mode>)`（flush / finish / smart-preflush），证明 wrapper 不只是被解析、且同步真的发生（2026-12-25 增加）。**已由 26.4.1/26.4/26.3 OpenGLv4 日志确认出现 `(flush)`**。
 
 ### 2.2 版本表（`RendererPolicy.guardNeedsSync` / `guardSync`）
 
@@ -79,7 +81,7 @@
 
 - **GL4ES 路径无 guard**：GL4ES 路径的 glthread 崩溃面未加保护（`GALLIUM_THREAD` 对 GL4ES 也生效）；1.16 GL4ES、1.16.5 GL4ES + Sodium 0.2.0 见 `现状基线.md` §5 第 16、39 条；其余 FPE/legacy 子路径与长局稳定性见 `已知限制与待解.md` §C9 / §C10。若收窄：`instance.glThreadEnabled && (!gl4es || !guardNeedsSync(mcVersion))`（登记项，当前不改）。
 - **legacy GLv4 的覆盖面**：版本表只含 1.15.x / 1.16.x；1.15.1 / 1.15.2 与 1.16.1–1.16.4 未单独动态验证；1.16 裸 vanilla 边界见 `已知限制与待解.md` §C22。GS/TS 程序、`GL_PRIMITIVES_GENERATED` 等图元计数查询、非 Mesa 驱动、`quads_tls` 以裸 `EGLContext*` 键控（地址复用）、绕过 guard 的原生 JNI dirty 漏检均不在覆盖内；`quads_draw_dirty` 为单 context 线程假设下的全局 int。
-- **26.3 SDL/GL 的 glthread drain 缺 `glFinish` 兜底**（§C21）：SDL 在 EGL surface 重建前用 `SDL_GL_GetProcAddress("glFinish")` 排空；26.3 显式 GL 下 `libmeowglguard.so` 只导出 `glXGetProcAddress*`，SDL 退回 `SDL_EGL_GetProcAddressInternal("glFinish")`，解析失败则静默跳过；native bridge 的 `dlsym(RTLD_DEFAULT)` 兜底只在桥内，SDL 没有。影响面 = 26.3 显式 GL + `GALLIUM_THREAD=1` + resize/全屏重建；26.4 GL（SDL 直接加载系统 GL）与默认 Vulkan 不受影响。
+- **原 26.3 SDL/GL 的 glthread drain 缺 `glFinish` 兜底（§C21）经 2026-12-25 复核不成立**：`libGLv4.so` 本身导出 `glFinish`，SDL 可以在同一 handle 上 `dlsym` 解析；当前 26.3/26.4 的 openglv4 路径已经有 guard resolver / SDL dlsym。保留本段作历史记录，当前无待修项。
 - **同步模式集合**：仅 `none` / `flush` / `finish`；`copy`（拷贝 + fence）不在实现内。
 - **glthread 代价**：增加输入 / present 延迟（逐版本开关的权衡点）；`GALLIUM_THREAD` 为启动期开关，非逐帧调优。
 - 验收状态与完整索引：`现状基线.md` §5 第 16、39 条；`已知限制与待解.md` §C9 / §C10 / §C21 / §C22。
