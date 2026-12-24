@@ -33,7 +33,7 @@
 | `liblwjgl.so` | `tools/lwjgl2/`（`generate_sources.sh` + `build_lwjgl2_meow.sh`） | legacy LWJGL2 native 净室重编（JNI_VERSION=19，一份服务 1.6.x–1.12.2；GL→gl4es） |
 | `liblwjgl_tinyfd.so` | `tools/lwjgl/build_lwjgl_natives.sh` | LWJGL tinyfd（gen-agnostic，tag `common`；MC 26.x eager load） |
 | `libgl4es.so` | `tools/gl4es/`（`--delta deltas/glcore`） | gl4es v1.1.7 OHOS 自编：≤1.16 / legacy FPE + 1.17–26.1 GL3 core 后端（`MEOW_GL3`；26.2+ 不在支持面）；24 位深度、QUADS 静态 EBO、`GL_TEXTURE_MAX_LEVEL` / mipmap、`glGetBooleanv` 能力查询、FPE `GL_RENDERER` 品牌化 |
-| `libSDL3.so` | `tools/sdl/`（`build_sdl_meow.sh` + `patch_sdl_ohos.py`） | SDL fork `release-3.4.14` + 自研 `ohos` 视频 / 鼠标驱动 + Vulkan WSI；服务 ≥26.3 |
+| `libSDL3.so` | `tools/sdl/`（`build_sdl_meow.sh` + `patch_sdl_ohos.py`） | SDL fork `release-3.4.22` + 自研 `ohos` 视频 / 鼠标驱动 + Vulkan WSI；服务 ≥26.3 |
 | `libshaderc.so` / `libspirv-cross.so` | `tools/shaderc/` | shaderc @`2c8cae7` + SPIRV-Cross @`6c09849` 等自编；`libshaderc` 导出全部 68 个 SPIRV-Tools C API `spv*`（26.4 SPV 校验） |
 | `libjnidispatch.so` | `tools/jna/` | JNA 5.15.0 native（ABI 7.0.2）+ 自带 libffi 3.4.4；仅链 `libc.so`；MC 26.4 启动期加载 |
 | `libffi.a` | `tools/lwjgl/build_libffi.sh` | 上游 libffi 3.8.0 OHOS 交叉编译（LWJGL ≥3.4 core 依赖） |
@@ -81,7 +81,7 @@
 | `liblwjgl.so`（legacy） | `tools/lwjgl2/generate_sources.sh` + `build_lwjgl2_meow.sh` | JDK 注解处理器复刻上游 Ant `generate-all` → `javac -h` → 平台层（extgl→gl4es、EGL+OHNativeWindow、输入环、光标）OHOS clang 直编 → 断言导出 / NEEDED | LWJGL 2.9.3（`ref/lwjgl` @ `2df01dd7`，BSD-3） |
 | `liblwjgl_tinyfd.so` | `tools/lwjgl/build_lwjgl_natives.sh`（gen-agnostic 段） | LWJGL `tinyfiledialogs.c` + 生成 JNI → OHOS 交叉编（无后缀，tag `common`） | LWJGL 3.4.3 内置 tinyfiledialogs（Zlib） |
 | `libgl4es.so` | `tools/gl4es/rebuild_for_meowcraft.sh --delta deltas/glcore` | 上游 v1.1.7 + 自有 delta（GL3 core 后端、depth24、QUADS/EBO、MAX_LEVEL、glbool、FPE 品牌化等）→ OHOS 交叉编 → strip | ptitSeb/gl4es v1.1.7（MIT） |
-| `libSDL3.so` | `tools/sdl/build_sdl_meow.sh` + `patch_sdl_ohos.py` | SDL fork `release-3.4.14` + 自研 `ohos` 视频 / 鼠标 / Vulkan WSI 驱动 → OHOS clang/CMake → 断言驱动 / 导出 | libsdl-org/SDL `release-3.4.14`（Zlib） |
+| `libSDL3.so` | `tools/sdl/build_sdl_meow.sh` + `patch_sdl_ohos.py` | SDL fork `release-3.4.22` + 自研 `ohos` 视频 / 鼠标 / Vulkan WSI 驱动 → OHOS clang/CMake → 断言驱动 / 导出 | libsdl-org/SDL `release-3.4.22`（Zlib） |
 | `libshaderc.so` / `libspirv-cross.so` | `tools/shaderc/build_shaderc_meow.sh` | 钉修订的 shaderc / glslang / SPIRV-Tools / SPIRV-Headers / SPIRV-Cross → OHOS clang/CMake（依赖静态并入；`-Wl,--undefined=…` 强制导出 68 个 `spv*`）→ strip | google/shaderc @`2c8cae7`、KhronosGroup/SPIRV-Cross @`6c09849`（Apache-2.0） |
 | `libjnidispatch.so` | `tools/jna/build_jna_meow.sh` + `rebuild_for_meowcraft.sh` | JNA 5.15.0 + 自带 libffi 3.4.4 → OHOS clang 直编（JNI 常量头由 `gen_headers.py` 生成）→ strip → 校验 69 导出 / ABI 7.0.2 / 仅链 libc | JNA 5.15.0（Apache-2.0 分支；libffi 3.4.4 MIT） |
 | `oshi-overrides ×11` | `tools/oshi/patch_oshi.py` / `patch_oshi_legacy.py` + `build_oshi{,_common,_legacy}_meow.sh` + `pack_overlay_jar.py` | 对 9 个现代 `oshi-core`、legacy 1.1 与 7.7.2 `oshi-common` 打 CPU 拓扑合成补丁 → 旧件全量 pack、7.7.2 只 overlay 改动 class → rawfile `oshi-overrides/`；运行时按 manifest 覆盖 | 上游 oshi（MIT）5.7.4 / 5.7.5 / 5.8.2 / 5.8.5 / 6.2.2 / 6.4.5 / 6.4.10 / 6.6.5 / 6.9.0 + 1.1（commit `4047d5be65`）+ 7.7.2 `oshi-common`（tag `oshi-parent-7.7.2`） |
@@ -98,7 +98,7 @@
 | LWJGL native 源码 | 同上 | BSD-3 | `ref/lwjgl3`（tag `3.4.3`） | 交叉编译现代单代 3 so（零源码改动，仅 OHOS 编译配置）；另编 VMA |
 | LWJGL2 native 源码 | LWJGL（GitHub LWJGL/lwjgl） | BSD-3 | `ref/lwjgl` @ `2df01dd7`（lwjgl2.9.3-19） | 净室重编 aarch64 `liblwjgl.so`（JNI_VERSION=19） |
 | gl4es | ptitSeb/gl4es | MIT | `ref/gl4es`（v1.1.7） | OHOS 交叉编 + 自有 delta（GL3 core / depth24 / QUADS / MAX_LEVEL / glbool / 品牌化） |
-| SDL3 | libsdl-org/SDL | Zlib | `ref/SDL` worktree `ref/SDL-3.4.14`（tag `release-3.4.14`） | 自研 `ohos` 视频 / 鼠标 / Vulkan WSI 驱动 + 补丁 |
+| SDL3 | libsdl-org/SDL | Zlib | `ref/SDL` worktree `ref/SDL-3.4.22`（tag `release-3.4.22`） | 自研 `ohos` 视频 / 鼠标 / Vulkan WSI 驱动 + 补丁 |
 | shaderc / SPIRV-Cross | google/shaderc、KhronosGroup/* | Apache-2.0 | `ref/{shaderc,glslang,SPIRV-Tools,SPIRV-Headers,spirv-cross}`（按官方 natives 钉修订） | OHOS 交叉编 + 强制导出 SPIRV-Tools C API 全量 |
 | libffi | libffi 项目 | MIT | `stuffs/research/libffi/libffi-3.8.0`（release tarball） | OHOS 交叉编为 LWJGL core 静态库 |
 | ASM（随包 9.9.1 ×5） | OW2 ASM | BSD-3-Clause | Maven Central `org.ow2.asm:{asm,asm-analysis,asm-commons,asm-tree,asm-util}:9.9.1` | 原样随包（extras tar `asm9/` 子目录）；启动期供 `needsAsmOverride` 覆盖旧 ASM |

@@ -17,7 +17,7 @@
 
 ### SDL3 桥（≥26.3）
 
-- [桥接-设计.md](sdl3/桥接-设计.md) — 真 SDL3 fork（pin `release-3.4.14` + 自写 ohos 驱动）；窗口/GL/输入/文本/grab/Vulkan 档机制与当前约束。
+- [桥接-设计.md](sdl3/桥接-设计.md) — 真 SDL3 fork（源 pin `release-3.4.22`，ABI 基线 `release-3.4.14` + 自写 ohos 驱动）；窗口/GL/输入/文本/grab/Vulkan 档机制与当前约束。
 
 ### Vulkan 后端
 
