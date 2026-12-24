@@ -1,8 +1,8 @@
 # 50-engineering — 工程手册（操作与编码细则）
 
-> 定位：项目 meta 规范在 [`../00-current/工程与规范.md`](../00-current/工程与规范.md)；本目录是**按需查阅**的工程操作与编码细则，回答“具体怎么做”。
-> - 当前事实/状态以 [`../00-current/现状基线.md`](../00-current/现状基线.md) 为准；产品设计与契约在 [`../20-design/`](../20-design/README.md)；依赖溯源在 [`../30-supply-chain/`](../30-supply-chain/README.md)。
-> - 本目录只写**现行规则与操作**：不写日期、不写“实测/事故/教训”、不写旧口径。结论进 `现状基线`；证据/历史进 `20-design`、`30-supply-chain`、`90-archive` 或 git 历史。
+> 定位：项目 meta 规范在 [`工程与规范.md`](../00-current/工程与规范.md)；本目录是**按需查阅**的工程操作与编码细则，回答“具体怎么做”。
+> - 当前事实/状态以 [`现状基线.md`](../00-current/现状基线.md) 为准；产品设计与契约在 [`../20-design/`](../20-design/README.md)；依赖溯源在 [`../30-supply-chain/`](../30-supply-chain/README.md)。
+> - 本目录只写**现行规则与操作**：不写日期、不写“实测/事故/教训”、不写旧口径。结论进 `现状基线`；当前设计/契约在 `20-design`、当前溯源在 `30-supply-chain`；分析/取证/复盘/历史进 `90-archive/`。
 > - 与 `工程与规范.md` 或 `现状基线.md` 冲突时，以 `工程与规范.md`（规则）/ `现状基线.md`（事实/状态）为准，并修正本目录对应条目。
 
 ## 索引
@@ -16,12 +16,12 @@
 
 ## 相关入口
 
-- 项目 meta 规则：[`../00-current/工程与规范.md`](../00-current/工程与规范.md)
-- 当前事实与验证状态：[`../00-current/现状基线.md`](../00-current/现状基线.md)
-- 产品兼容/游戏目录契约：[`../20-design/launch/游戏目录兼容性.md`](../20-design/launch/游戏目录兼容性.md)
-- 设置存储细节：[`../20-design/launch/实例设置存储-方案.md`](../20-design/launch/实例设置存储-方案.md)
+- 项目 meta 规则：[`工程与规范.md`](../00-current/工程与规范.md)
+- 当前事实与验证状态：[`现状基线.md`](../00-current/现状基线.md)
+- 产品兼容/游戏目录契约：[`游戏目录兼容性-契约.md`](../20-design/storage/游戏目录兼容性-契约.md)
+- 设置存储细节：[`实例设置存储-方案.md`](../20-design/storage/实例设置存储-方案.md)
 - 自编件 SBOM/台账：[`../30-supply-chain/`](../30-supply-chain/README.md)
-- 文档检查工具：[`../notes-tools/README.md`](../notes-tools/README.md)
+- 文档检查工具：[`README.md`](../notes-tools/README.md)
 
 ## 维护约定
 

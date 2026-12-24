@@ -1,65 +1,51 @@
 # FreeType 鸿蒙自编（libfreetype.so）
 
-> 日期：2026-09-09 ｜ 状态：**已实机验证**（MC 字体正常）
-> 相关：溯源 [`../30-supply-chain/provenance-master.md`](../30-supply-chain/provenance-master.md) §4.3、
-> [`../30-supply-chain/per-so-catalog.md`](../30-supply-chain/per-so-catalog.md) §B；工具 `Harmomeow-Craft-Launcher/tools/freetype/README.md`
-> 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md §5 第 14 条](../00-current/现状基线.md)。
+> 当前适配事实；历史 / 取证过程见 [archive: freetype-ohos.md](../90-archive/analysis/adaptation/freetype-ohos.md)。
+> 相关：溯源 [`provenance-master.md`](../30-supply-chain/provenance-master.md)、逐 so [`per-so-catalog.md`](../30-supply-chain/per-so-catalog.md) §B；工具 `Harmomeow-Craft-Launcher/tools/freetype/README.md`。
 
 ## 0. 一句话
 
-外部历史件的 `libfreetype.so` 经取证 = **原版 FreeType 2.13.3（无魔改）**；我们用上游 2.13.3 源码自编替换，
-**`.text` / `.rodata` 与外部历史件逐字节一致**，字体实测正常 → 从「归因」升级「**源码级**」。
+随包 `libfreetype.so` = **原版 FreeType 2.13.3 源码自编**（**无源码改动**、无本地魔改），zlib only；drop-in 替代同版本预编译件，MC 字体正常。
 
-## 1. 现象/目标
+## 1. 当前行为与适用范围
 
-- 非 bug，纯自主可控诉求：该 so 为外部历史件，无本地源码/构建配方（归因级）。
-- 目标：从上游源码自编 drop-in，`libfreetype.so`（MC 字体渲染的 native）。
+- 版本：FreeType **2.13.3**（上游 `ref/freetype`，tag `VER-2-13-3`）。
+- 数据流：MC 字体渲染 → LWJGL freetype（`org.lwjgl.util.freetype`）→ `libfreetype.so`（自编）。
+- 依赖：`DT_NEEDED` = `libz.so` + `libc.so`；PNG / HarfBuzz / Brotli / Bzip2 全关。
+- 验收：MC 字体正常；`FT_Library_Version` 自报 2.13.3。
+- 一份 `.so` 服务全部受支持 MC 版本，无按版本分支。
 
-## 2. 取证：它就是原版 2.13.3
-
-- **版本**：`FT_New_Library` 从 `.rodata` 读 major/minor（`02 00 00 00 0d 00 00 00` = 2/13）+ 指令 patch（`mov w9,#3`）→ **2.13.3**。
-- **依赖**：`DT_NEEDED=libz.so + libc.so`（可选 png/harfbuzz/brotli/bzip2 全关）。
-- **符号**：222 个 T（`FT_*`/`FTC_*`/`TT_*`），**无自定义符号**。
-→ 结论：**stock FreeType 2.13.3 + OHOS 交叉编译**，无源码改动。
-
-## 3. 自编（`tools/freetype/`）
-
-- 源码：`ref/freetype` tag **`VER-2-13-3`**。
-- 构建：OHOS clang 15 + sysroot，`BUILD_SHARED_LIBS=ON`，**只留 zlib**（`FT_DISABLE_BZIP2/PNG/HARFBUZZ/BROTLI=ON`）。
-- 后处理：`llvm-strip --strip-unneeded` + 去 OHOS 元数据段（`.permission`/`.codesign`/`.comment`）对齐旧件形状。
-- 断言：导出 `FT_/FTC_/TT_` ≥ 200（实际 222）。
-
-## 4. 数据流
-
-```
-MC 字体渲染 → LWJGL lwjgl-freetype（org.lwjgl.util.freetype）→ libfreetype.so（我们自编）
-```
-
-## 5. 分发
-
-替换 `libs/meowlwjgls/libs/arm64-v8a/libfreetype.so`；部署 `devecocli run --module entry meowjre`。
-
-## 6. 版本范围
-
-FreeType **2.13.3**（`ref/freetype` 有 `VER-2-13-3` tag）。升级需改 wrapper tag + 重验（`FT_Library_Version` 自报版本）。
-
-## 7. 复现
+## 2. 构建与验证入口
 
 ```sh
-sh Harmomeow-Craft-Launcher/tools/freetype/rebuild_for_meowcraft.sh
+# 本项目：从 ref/freetype 拉临时 worktree(VER-2-13-3) → 构建 → 落 meowlwjgls
+sh Harmomeow-Craft-Launcher/tools/freetype/rebuild_for_meowcraft.sh              # 默认 tag VER-2-13-3
+sh Harmomeow-Craft-Launcher/tools/freetype/rebuild_for_meowcraft.sh VER-2-13-3   # 显式
+# 通用脚本（路径全参数化）
+sh Harmomeow-Craft-Launcher/tools/freetype/build_freetype_meow.sh --src <源码树> --sdk-native <SDK>/native --out <目录>
 ```
 
-- sha256：`e41fe6b927f3d6605548473a6468000855ab9ad9239ef8d6ad988a3b2e0f1167`；**3 次干净重建 `cmp` 逐字节一致**。
+- 构建：OHOS clang 15 + sysroot，CMake `BUILD_SHARED_LIBS=ON`，只开 zlib（`FT_DISABLE_BZIP2/PNG/HARFBUZZ/BROTLI=ON`）；后处理 `llvm-strip --strip-unneeded` + 去 OHOS 元数据段（`.permission` / `.codesign` / `.comment`）。
+- 断言：导出 `FT_*` / `FTC_*` / `TT_*` ≥ 200（当前 220；T 符号共 222，另含 `_init` / `_fini`）；构建产物落 `libs/meowlwjgls/libs/arm64-v8a/libfreetype.so`（`natives.manifest` tag `common`）。
+- 当前产物：sha256 `e41fe6b927f3d6605548473a6468000855ab9ad9239ef8d6ad988a3b2e0f1167`，701,912 B（与 [`assets-digests.txt`](../30-supply-chain/assets-digests.txt) 一致）。同 tag + 同 SDK / 工具链 + 同构建路径下可复现；历史逐字节比对记录见 archive。
 
-## 8. 与外部历史件的差异（仅元数据）
+## 3. 分发与部署
 
-| 项 | ours | 旧件 |
-|---|---|---|
-| `.text` / `.rodata` | — | **逐字节一致** |
-| 文件大小 | 701912 | 701912 |
-| 差异 | build-id（20B）+ 段表偏移（11B） | — |
+- `libs/meowlwjgls/libs/arm64-v8a/libfreetype.so`：13 个组件之一，编译期并入 `meowjre` 与 `meowjrelegacy` 两个 HSP 的 el1。
+- `libs/meowjrelegacy/libs/arm64-v8a/libfreetype.so`：legacy JRE 数据组自带件，**与组件同哈希**（同为自编 2.13.3）；换件时两处与两个 HSP 都要同步。
+- 现代 JRE 的 `libfontmanager.so` 硬依赖 `libfreetype.so`（随包提供，勿改名 / 不要用别名覆盖）。
+- 用户 `.minecraft` 零改动。
 
-→ **功能与代码完全等价**，drop-in 无损。
+## 4. 升级步骤
+
+1. `ref/freetype` 切到新 tag，用 `rebuild_for_meowcraft.sh <tag>` 重建（wrapper 默认 tag 随版本更新）。
+2. 核对导出面 ≥200、`DT_NEEDED` 仅 zlib + libc；更新 `assets-digests.txt`（台账由对应维护流程更新）。
+3. 重做两个 HSP + entry HAP 并装机，以 `FT_Library_Version` 自报版本与 MC 字体显示复验。
+
+## 当前限制与残留
+
+- 无源码补丁；如需新特性（PNG / HarfBuzz 等）须改构建开关并重验依赖与 `DT_NEEDED`。
+- 不得以系统 / 其它来源同名库替换（`libfontmanager` 与其 ABI 绑定）。
 
 ## 相关
 
