@@ -1,7 +1,7 @@
 # glthread 与 GL guard（应用侧补偿）
 
 > 定位：Mesa glthread（`GALLIUM_THREAD=1`）崩溃 / 贴图损坏的根因、应用侧 **GL guard** 转发层的当前机制、同步策略与边界。
-> 权威：验收状态与限制见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 16、39 条、[`已知限制与待解.md`](../../00-current/已知限制与待解.md) §C9 / §C10 / §C21 / §C22；开关见 [`运行时环境变量.md`](../../00-current/运行时环境变量.md) §1（`MEOW_GUARD_SYNC`、`GALLIUM_THREAD`、`MEOW_GL_QUADS`）。
+> 权威：验收状态与限制见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 16、39、42 条、[`已知限制与待解.md`](../../00-current/已知限制与待解.md) §A11 / §A13 / §C9 / §C10 / §C21 / §C22；开关见 [`运行时环境变量.md`](../../00-current/运行时环境变量.md) §1（`MEOW_GUARD_SYNC`、`GALLIUM_THREAD`、`MEOW_GL_QUADS`、`MEOW_FIX_SCALAR_FRAG_OUT`、`MEOW_FIX_NAN_DECODE`）。
 > 分析/证据记录（归档，非当前事实）：[`glthread崩溃-Bug报告.md`](../../90-archive/analysis/perf/glthread崩溃-Bug报告.md)、[`glthread-GL-guard-方案.md`](../../90-archive/analysis/perf/glthread-GL-guard-方案.md)。
 
 ## 0. 根因与补偿原理
@@ -73,14 +73,23 @@
 
 ### 2.6 未包装热路径点名与诊断
 
-- 15 个**故意不包**的热路径入口：`glBufferData` / `glBufferSubData` / `glNamedBufferData` / `glNamedBufferSubData` / `glMapBuffer` / `glMapBufferRange` / `glUnmapBuffer` / `glReadPixels` / `glShaderSource` / `glDrawArrays` / `glDrawElements` / `glVertexPointer` / `glTexCoordPointer` / `glNormalPointer` / `glColorPointer`。
+- 14 个**故意不包**的热路径入口：`glBufferData` / `glBufferSubData` / `glNamedBufferData` / `glNamedBufferSubData` / `glMapBuffer` / `glMapBufferRange` / `glUnmapBuffer` / `glReadPixels` / `glDrawArrays` / `glDrawElements` / `glVertexPointer` / `glTexCoordPointer` / `glNormalPointer` / `glColorPointer`。
 - 首次被解析时各打一行：`guard: unwrapped client-memory entry used: <name> (not covered by the texture-sync guard)`；先 `quads_wrap`，已由 quads 包装的入口（如 `glDrawArrays`/`glDrawElements`）不报；该日志仅报告未包装热路径，不等同"同款后置同步候选"。
 - 贴图错乱排查（1.15.x / 1.16.x）：先确认当前同步模式（1.15.x 应为 `guardSync=flush(smart)` + `MEOW_GL_QUADS=1`；1.16.x 默认 `none`），再查是否发生**未跟踪 draw**（`glRect/glEval/glDrawPixels` 等极端入口，或新 mod 的 draw 入口）；fallback = 每实例 GL4ES / `GALLIUM_THREAD=0` / `ZINK_DEBUG=norp`。
+
+### 2.7 shader-source 编译期兼容（Iris centerDepth / Chocapic decode）
+
+- **位置**：`libs/meowcraftlib/src/main/cpp/meowcraftbridge/meowglshader.c`（纯 C，无 OHOS/GL 依赖；宿主回归见主仓 `tools/glv4/shader-rewrite-test/`）；`meowglguard.c` 的 `glShaderSource` wrapper 只负责 `count==1` 取源、调用改写、打一次性日志与转发。
+- **兼容 #1（`MEOW_FIX_SCALAR_FRAG_OUT`）**：Iris 1.4.5 `centerDepth.fsh` 在 1.16.5 + GLv4 下为 `#version 150 compatibility` + `out float outputColor;` + `GL_R32F`；毕昇编译器在该标量输出形态上确定性 SIGSEGV。改写把声明提升为 `out vec4 outputColor;`、赋值改 `vec4(mix(...),0.0,0.0,1.0)`（R32F 只取 R 分量，多余分量由 GL 丢弃）。仅匹配该精确源码形态（含 `uniform sampler2D altDepth;`），不匹配 1.17+ 的 `out float iris_fragColor`；`len < 4096`。
+- **兼容 #2（`MEOW_FIX_NAN_DECODE`）**：Chocapic13 系 `gbuffers_hand` 把 `gnormal` 写成 `(0,0,0)` 哨兵；`composite3` 的 Spheremap `decode(normal.xy)` 对 `(0,0)` 得 `f=8`、`sqrt(1-f/4)=NaN`，依赖 `dot(normal,normal) > 0.0` 为 false 跳过反射；毕昇把该单次有序比较误编译为 NaN 时 true，反射分支把 NaN 混入手部 → 纯黑。改写仅在**返回 `vec3`** 的函数中，于 `float f = dot(fenc, fenc);` 后插入 `if (f > 4.0) return vec3(0.0);`；匹配跳过注释、支持同 shader 多处匹配；非 `vec3` 返回、内层 block、远离的 `n.xy` 不匹配；`len >= 64 && len < 512 KiB`。
+- **共同边界**：只挂 GLv4（`libmeowglguard.so` 只作为 openglv4 的 `-Dorg.lwjgl.opengl.libname`）；GL4ES/Vulkan 不经过；只包核心名 `glShaderSource` 且 `count==1`；启动期读 env（需重启）；默认开，`MEOW_FIX_*=0` 可逐项关；`=0/1` 以外值 WARN 并按默认开。日志各一次：`guard: promoted Iris centerDepth scalar ...` / `guard: guarded Spheremap decode(enc) ...`；初始化另打 `guard: shader workarounds scalar=... nan=... glShaderSource=...`。
+- **不是通用兼容层**：只覆盖上述两个 BiSheng 症状；1.16.5 + BSL 的 `#version 120`+`flat`（A11）、1.17+ Complementary 的 SNORM FBO（A12）、GL4ES 的 Iris 1.4.5 `centerDepth`/`Buffer blending` 均不在覆盖内。当前验收状态见 `现状基线.md` §5 第 42 条 / `已知限制与待解.md` A11、A13。
 
 ## 3. 限制与边界
 
 - **GL4ES 路径无 guard**：GL4ES 路径的 glthread 崩溃面未加保护（`GALLIUM_THREAD` 对 GL4ES 也生效）；1.16 GL4ES、1.16.5 GL4ES + Sodium 0.2.0 见 `现状基线.md` §5 第 16、39 条；其余 FPE/legacy 子路径与长局稳定性见 `已知限制与待解.md` §C9 / §C10。若收窄：`instance.glThreadEnabled && (!gl4es || !guardNeedsSync(mcVersion))`（登记项，当前不改）。
 - **legacy GLv4 的覆盖面**：版本表只含 1.15.x / 1.16.x；1.15.1 / 1.15.2 与 1.16.1–1.16.4 未单独动态验证；1.16 裸 vanilla 边界见 `已知限制与待解.md` §C22。GS/TS 程序、`GL_PRIMITIVES_GENERATED` 等图元计数查询、非 Mesa 驱动、`quads_tls` 以裸 `EGLContext*` 键控（地址复用）、绕过 guard 的原生 JNI dirty 漏检均不在覆盖内；`quads_draw_dirty` 为单 context 线程假设下的全局 int。
+- **shader-source 兼容的边界**：只覆盖 Iris 1.4.5 `centerDepth.fsh` 与 `vec3` Spheremap decode 两类源码形态；其它 Iris 版本、其它 pack 的 BiSheng 误编译、GL4ES 路径、A12 SNORM FBO 不在内；匹配为词法启发式，不解析完整 GLSL。
 - **原 26.3 SDL/GL 的 glthread drain 缺 `glFinish` 兜底（§C21）经 2026-12-25 复核不成立**：`libGLv4.so` 本身导出 `glFinish`，SDL 可以在同一 handle 上 `dlsym` 解析；当前 26.3/26.4 的 openglv4 路径已经有 guard resolver / SDL dlsym。保留本段作历史记录，当前无待修项。
 - **同步模式集合**：仅 `none` / `flush` / `finish`；`copy`（拷贝 + fence）不在实现内。
 - **glthread 代价**：增加输入 / present 延迟（逐版本开关的权衡点）；`GALLIUM_THREAD` 为启动期开关，非逐帧调优。
@@ -89,6 +98,6 @@
 ## 4. 相关
 
 - [`渲染链-结论.md`](../render/gl-common/渲染链-结论.md)（GL / Vulkan 两条渲染链）；[`1.16.5-QUADS与Sodium-修复.md`](../render/gl-common/1.16.5-QUADS与Sodium-修复.md)（QUADS 兼容与 Sodium 修复）；[`MC26.x渲染栈-差异分析.md`（归档）](../../90-archive/analysis/render/MC26.x渲染栈-差异分析.md)（26.x 差异与崩溃放大器）。
-- [`运行时环境变量.md`](../../00-current/运行时环境变量.md)（`GALLIUM_THREAD` / `MEOW_GUARD_SYNC` / `MEOW_GL_QUADS` / `MEOW_BT`）。
-- [`现状基线.md`](../../00-current/现状基线.md) §5 第 16、35、39 条；[`已知限制与待解.md`](../../00-current/已知限制与待解.md) §C9 / §C10 / §C21 / §C22。
+- [`运行时环境变量.md`](../../00-current/运行时环境变量.md)（`GALLIUM_THREAD` / `MEOW_GUARD_SYNC` / `MEOW_GL_QUADS` / `MEOW_FIX_SCALAR_FRAG_OUT` / `MEOW_FIX_NAN_DECODE` / `MEOW_BT`）。
+- [`现状基线.md`](../../00-current/现状基线.md) §5 第 16、35、39、42 条；[`已知限制与待解.md`](../../00-current/已知限制与待解.md) §C9 / §C10 / §C21 / §C22。
 - 分析/证据归档：[`glthread崩溃-Bug报告.md`](../../90-archive/analysis/perf/glthread崩溃-Bug报告.md)、[`glthread-GL-guard-方案.md`](../../90-archive/analysis/perf/glthread-GL-guard-方案.md)。
