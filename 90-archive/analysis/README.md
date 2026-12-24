@@ -59,6 +59,7 @@
 | [`render/GLFW净室桥-设计.md`](render/GLFW净室桥-设计.md) | 净室 lwjgl GLFW stub + 桥（去 Pojav/LGPL） |
 | [`render/GL能力屏蔽-规范.md`](render/GL能力屏蔽-规范.md) | GL 能力屏蔽：接口与操作规范 |
 | [`render/MC26.x渲染栈-差异分析.md`](render/MC26.x渲染栈-差异分析.md) | 26.x 渲染栈差异（相对 ≤1.21；glthread 崩溃的候选放大器） |
+| [`render/GL4ES-26.2-glthread-根因与提案.md`](render/GL4ES-26.2-glthread-根因与提案.md) | GL4ES 在 26.2 的 glthread 启动期 SIGSEGV：用户实机（关 glthread 可玩）、GL guard 边界、Mesa 根因与四条提案 |
 | [`render/SDL3适配-复盘.md`](render/SDL3适配-复盘.md) | 26.3(SDL) 适配全过程复盘 + 与 GLFW 那次对照 |
 | [`render/Vulkan后端-取证存档.md`](render/Vulkan后端-取证存档.md) | Vulkan 后端取证存档（设备事实 · 方法 · 读数） |
 | [`render/Vulkan后端-实现与原理.md`](render/Vulkan后端-实现与原理.md) | MC 原生 Vulkan 后端在本机跑通的原理 |
