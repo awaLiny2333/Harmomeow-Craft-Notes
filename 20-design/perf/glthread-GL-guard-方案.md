@@ -1,7 +1,7 @@
 # glthread B 方案：GL guard 转发层（2026-09-14）
 
 > 目标：让 **`GALLIUM_THREAD=1` 在 MC 26.x 上不崩**，从而拿到 glthread 的帧数收益。
-> **2026-12-24 根因订正（以此为准）**：Mesa 25.0.1 **`tc_texture_subdata` 的 renderpass staging 分支**越界读 `layer_stride*box->depth`（padding 行）＋前端线程直调 `pipe->buffer_subdata` 与 TC worker 竞态；上游 `5983a554616d` 已修。旧描述“不拷贝客户端数据、延后到 flush 才读 → UAF”不准确。`glFlush` 有效是因为 `tc_flush` 置 `tc->in_renderpass=false` 并排空 batch，使后续上传走 `_tc_sync + pipe->texture_subdata` 安全路径。**1.15.x 用 smart preflush**（draw 后首次上传前 flush；裸 Fabric 76 FPS）；**1.16.x 保持 `none`**（实测模组包；裸 vanilla 待验）；26.x 等每上传后 flush。详见 [`../../../stuffs/research/1.14-glv4-animal-textures/code-review-1.15.md`](../../../stuffs/research/1.14-glv4-animal-textures/code-review-1.15.md)、`zink-mesa-analysis.md`。
+> **2026-12-24 根因订正（以此为准）**：Mesa 25.0.1 **`tc_texture_subdata` 的 renderpass staging 分支**越界读 `layer_stride*box->depth`（padding 行）＋前端线程直调 `pipe->buffer_subdata` 与 TC worker 竞态；上游 `5983a554616d` 已修。旧描述“不拷贝客户端数据、延后到 flush 才读 → UAF”不准确。`glFlush` 有效是因为 `tc_flush` 置 `tc->in_renderpass=false` 并排空 batch，使后续上传走 `_tc_sync + pipe->texture_subdata` 安全路径。**1.15.x 用 smart preflush**（draw 后首次上传前 flush；裸 Fabric 76 FPS）；**1.16.x 保持 `none`**（实测模组包；裸 vanilla 待验）；26.x 等每上传后 flush。详见 工作区 `stuffs/research/1.14-glv4-animal-textures/code-review-1.15.md`、`stuffs/research/1.14-glv4-animal-textures/zink-mesa-analysis.md`。
 > 提交版证据：[`glthread崩溃-Bug报告.md`](glthread崩溃-Bug报告.md) §C/§D。
 > 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md §5 第 16 条](../../00-current/现状基线.md)。
 
@@ -47,7 +47,7 @@ lwjgl HAR 的扁平目录/`natives.manifest` 里）：
 - **B1 ✅（接管 + 零行为变化）**：guard 探针证实——`resolver=(nil)`（libGLv4 无 glX/egl 解析器，走 dlsym，与旧路径同构）、`first resolve 'glGetError'`、**`glTexSubImage2D -> 0x… (resolve #337)`** ⇒ LWJGL 确实把 GL 名（含目标入口）交给 guard；游戏正常。
 - **B2a ✅（根因证实）**：wrapper = 真调用后 **`glFinish()`**（仅 glthread 时）。
   **11 份含 guard 日志、9 次 `GALLIUM_THREAD=1` ⇒ 致命崩溃 0**（此前 ≈50%）。唯一残留 `FAULT` 是 `Worker-Main-1` 命中的**恒定 `---p 4KB` 页（HotSpot safepoint polling page，良性、被恢复）**。
-  ⇒ **当时以此解释为“上传入队 → 之后某次 flush 才读客户端指针”；2026-12-24 已订正**为 staging 越界/前端线程竞态。可复现事实不变：入口处同步（flush/finish）有效，`none` 崩。**B 路可行。**（机制见文首订正与 [`zink-mesa-analysis.md`](../../../stuffs/research/1.14-glv4-animal-textures/zink-mesa-analysis.md)）
+  ⇒ **当时以此解释为“上传入队 → 之后某次 flush 才读客户端指针”；2026-12-24 已订正**为 staging 越界/前端线程竞态。可复现事实不变：入口处同步（flush/finish）有效，`none` 崩。**B 路可行。**（机制见文首订正与 工作区 `stuffs/research/1.14-glv4-animal-textures/zink-mesa-analysis.md`）
   - 代价：每个上传一次 `glFinish` → **加载末期明显变慢**（预期，验证用）。
 - **B2b（进行中）**：把同步强度做成 env 可调（`MEOW_GUARD_SYNC=none|flush|finish`，默认 `flush`）——用 `glFlush`（冲刷 TC 队列、置 `in_renderpass=false`、不等 GPU）替代 `glFinish`，期望"不崩且不慢"。（旧“让驱动立刻消费客户端指针”表述已随根因订正；`flush` 的机制是切回安全上传路径。）若 `flush` 不够 → 回 `finish`，走 **B2c = 拷贝 + fence 回收**（需像素尺寸/`GL_UNPACK_*` 计算）。
 - **B2 因果闭合（2026-09-14，决定性）**：
