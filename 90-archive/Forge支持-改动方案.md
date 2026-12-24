@@ -238,9 +238,9 @@ Forge 47 的库表里含 `net.neoforged.fancymodloader:{core,loader}`（C 报告
 
 ⇒ 我们产盘仍写 `patches[]`（它是**互操作契约**，见 §4/§5 与 [`Forge支持-调研.md`](../20-design/launch/Forge支持-调研.md) §4），但**代码自研**。
 
-### 13.5 与兼容铁律（§二.3 推论①）的关系
+### 13.5 与游戏目录兼容契约的关系
 
-本细案全部落在**安装路径**上 ⇒ 按 [`../../00-current/工程与规范.md`](../00-current/工程与规范.md) §二.3 **推论①（2026-09-29 用户裁决：铁律在安装时豁免）**，**可写** `versions/<id>/{<id>.json,<id>.jar}` 与共享 `libraries/**`（含写进用户已有游戏目录）；但**不得**把**我们自己的配置 / 状态**写进用户游戏目录（先例 = 已废弃的 `config/splash.properties` 策略）。
+本细案全部落在**安装路径**上 ⇒ 按 [`../../20-design/launch/游戏目录兼容性.md`](../20-design/launch/游戏目录兼容性.md) 的写入边界，**可写** `versions/<id>/{<id>.json,<id>.jar}` 与共享 `libraries/**`（含写进用户已有游戏目录）；但**不得**把**我们自己的配置 / 状态**写进用户游戏目录（如 `config/splash.properties` 须仅在上游自身读取的每实例用途下使用）。
 
 ### 13.6 未决点
 

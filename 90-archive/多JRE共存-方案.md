@@ -39,7 +39,7 @@
 | C2 | **el1 路径按模块名寻址**：`<bundleCodeDir>/<moduleName>/libs/arm64/` | 主仓 `entry/.../constants/Paths.ets:118-120` |
 | C3 | **`OHOS_DL_DIR` = 单一扁平目录 + 裸名**：`jvmpath = $OHOS_DL_DIR/libjvm.so`；其余 JRE 件（`libjava.so`/`libzip.so`/`libnio.so`/`libjimage.so`…）靠 `DT_NEEDED` **裸名** + `LD_LIBRARY_PATH` 命中 ⇒ **同名 .so 在搜索路径里必须唯一** | `tools/jre26/patches/libjli-ohos.patch:22-29`、`ref/jdk26u/src/java.base/unix/native/libjli/java_md.c:41`（`JVM_DLL="libjvm.so"`）、主仓 `libs/meowcraftlib/.../meowjrebridge.cpp:232-244` |
 | C4 | **只有随包（el1）件能 `dlopen`**；el2/数据区件 `dlopen` 一律 `EINVAL`（fs-verity） | [`../20-design/launch/决策与不变量.md`](../20-design/launch/决策与不变量.md) §8 |
-| C5 | **HSP 由系统管理，app 无法删除**（弃用一套只能 `bm uninstall -m`） | [`../20-design/launch/决策与不变量.md`](../20-design/launch/决策与不变量.md) §18、[`../../00-current/工程与规范.md`](../00-current/工程与规范.md) §二 3.1 |
+| C5 | **HSP 由系统管理，app 无法删除**（弃用一套只能 `bm uninstall -m`） | [`../20-design/launch/决策与不变量.md`](../20-design/launch/决策与不变量.md) §18、[`../50-engineering/构建安装与设备.md`](../50-engineering/构建安装与设备.md) §4.6 |
 | C6 | **hvigor 不追踪 `libs/<abi>/` 增删** ⇒ 增删 `.so` 后必须清模块 build 并显式 `build --modules` | [`../20-design/launch/决策与不变量.md`](../20-design/launch/决策与不变量.md) §10.4 |
 
 ⇒ **C3 是根因**：两套 JRE 的 `.so` 必须落在**两个互不重叠的搜索路径**里；C1+C2 给出的唯一自然落点就是**另一个模块的 el1 目录**。

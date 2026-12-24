@@ -122,7 +122,7 @@ Forge 1.12.2 分支靠"**先把 `maven/**` 拷进去、下载时命中即跳**"�
 
 | 不变量 | 落点 |
 |---|---|
-| 安装期可写 `versions/**`、`libraries/**`；**不得**把我们的状态写进用户游戏目录（`config/`、`launcher_profiles.json` 一律不写） | `../../00-current/工程与规范.md` §二.3 推论① |
+| 安装期可写 `versions/**`、`libraries/**`；**不得**把我们的状态写进用户游戏目录（`config/`、`launcher_profiles.json` 不作为我们状态的落点；上游自认配置仅按契约 §2 的候选边界） | [`游戏目录兼容性.md`](游戏目录兼容性.md) §2 |
 | **每个 loader 独立下载源**（`forgeSource` / `neoForgeSource` 各一份） | `InstallerState.ets:91-102`、`VersionInstaller.ets:1900-1908`、`:1047-1052` |
 | installer 缓存自愈（复用前先解一次） | `:1112-1141` / `:1985-2010` |
 | 工具 JVM 与启动 JVM 同源 `jreId` | `GameVersionsView.ets:999-1007`、`NeoInstallAbility.ets:65-98` |

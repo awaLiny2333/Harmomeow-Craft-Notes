@@ -196,7 +196,7 @@ C（JNI 自愈 `current_mode`）未做。
 
 见 `tools/lwjgl2/README.md` §1（四步：取源码 → 打补丁 → 生成 → 构建 → 随包 → 构建 app → 部署）。
 
-**可复现性（已实测，非"应该"）**：规则见 `notes/00-current/工程与规范.md:126-127`（≥3 次干净重建 + `cmp`）。
+**可复现性（已实测，非"应该"）**：现行判定口径见 [`可复现性标准.md`](../../50-engineering/可复现性标准.md)（≥2 次、建议 3 次干净重建 + `cmp` + 对随包件）。
 一键校验脚本 `tools/lwjgl2/verify_reproducible.sh --src <lwjgl2 源码树> [--work <临时目录>] [--with-generator]`（A=native 3 次重建+cmp+无嵌路径断言；
 B=重跑 generator 后 `diff -r`，需 JDK）。⚠️ **2026-09-29 起基础脚本已"环境无关化"**：`verify_reproducible.sh` 与
 `generate_sources.sh` 的 `--src` 均为**必需参数**、`--work` 默认落到 `${TMPDIR:-/tmp}`（本机跑法见 `tools/lwjgl2/README.md` 的「本机配方」块）。

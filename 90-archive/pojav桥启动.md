@@ -329,7 +329,7 @@ onSurfaceChanged → surfaceChanged(id,800,800)   ← HOML 写死 800×800（res
   **部署约定（2026-09-07 更新）**：agent 可用 `devecocli` 签名/build/run 与 hdc；
   但**日志抓取仍由用户负责**（需要时请用户导出，勿自行开 hilog 监听）。
   ⚠️ **本条已被取代（2026-09-28）**：agent **不再构建 app 包、不再运行/部署**（`devecocli build` / IDE / `hvigorw`、
-  `devecocli run`、一切 `hdc` 均归项目拥有者）；现行边界见 [`../00-current/工程与规范.md`](../00-current/工程与规范.md) §二.3。
+  `devecocli run`、一切 `hdc` 均归项目拥有者）；现行边界见 [`../00-current/工程与规范.md`](../00-current/工程与规范.md) §三 与 [`../50-engineering/构建安装与设备.md`](../50-engineering/构建安装与设备.md) §1/§4。
   安装顺序铁律：**先 hsp/har（jrelib）再主 hap（entry）**（保证资源包最新，见 §3.7）。
 - 本机 JVM/javap 被禁（PaX 拒 mprotect）→ 反编译用自写 python class 解析器
   （`stuffs/research/pojav/pojav_decomp/disasm.py`，支持常量池 + 字节码 + 行号表）。

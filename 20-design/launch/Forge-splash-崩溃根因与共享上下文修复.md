@@ -2,7 +2,7 @@
 
 > 定位：**1.7.10-Forge-OptiFine 进游戏即 SIGSEGV** 的根因取证与修复记录。
 > 现象层在日志、语义层在 LWJGL2、修复落在**我们自己的两处**（桥 `egl_gl.c` + LWJGL2 shim `meow_context.c`），
-> **不写游戏目录、不动 Forge/HMCL 的文件**（符合 [`../../00-current/工程与规范.md`](../../00-current/工程与规范.md) 的兼容铁律）。
+> **本次启动侧修复不写游戏目录、不动 Forge/HMCL 的文件**（启动路径零写入；安装期/游戏目录写入边界见 [`游戏目录兼容性.md`](游戏目录兼容性.md) §2）。
 > 本页只放**取证与实现细节**；"当前进展口径"以 [`../../00-current/已知限制与待解.md`](../../00-current/已知限制与待解.md) 的 **C11** 条为准（本页不重复声明口径）。
 
 ## 1. 结论
@@ -70,8 +70,9 @@ FML 的控制台 splash（`cpw.mods.fml.client.SplashProgress`）在自己的线
    > 不做机制断言（见 §9 的实测结论：本轮**共享上下文路径根本没被走到**）。
 
 5. **与 HMCL 的一致性核对**：`ref/HMCL`（956 个 `.java`）中**没有任何地方触碰 `splash.properties`**（只有测试里出现过
-   "splash" 字样）⇒ **HMCL 不靠写游戏目录来绕这个坑**，故我们也不应走那条路（写 `config/` 违背兼容铁律）。
+   "splash" 字样）⇒ **HMCL 不靠写游戏目录来绕这个坑**，故我们也不以写 `config/` 作为本启动侧修复。
    桌面 HMCL 能跑 splash，是因为桌面有共享上下文 —— 缺口在**我们的 shim**，不在 FML。
+   安装期上游自认配置的候选边界见 [`游戏目录兼容性.md`](游戏目录兼容性.md) §2。
 
 ## 4. 1.6.4 香草为什么没事
 
@@ -140,7 +141,7 @@ FML 的控制台 splash（`cpw.mods.fml.client.SplashProgress`）在自己的线
 | 桥静态检查（`check_cpp_files`） | 无 error（仅既有 severity-2 噪声；期间发现并修掉一处**我引入**的前置声明缺失） |
 | LWJGL2 shim 真实编译 | `sh tools/lwjgl2/build_lwjgl2_meow.sh --src ../ref/lwjgl --sdk-native <CLT SDK>/openharmony/native --out ../stuffs/research/lwjgl2/out --with-display` ⇒ **178 TU 通过、断言 OK**，产物 `stuffs/research/lwjgl2/out/liblwjgl.so`（323368 B，sha256 `93931548ac424bc57e1a28615d8ba613c3d3c714ca4e555955c87e26b28d6a8d`） |
 | stage-2 全套 6 个源语法检查（`-Wall -Wunused -fsyntax-only`，OHOS clang） | 全部干净 |
-| **3 次干净重建逐字节复现** | **未做**（按 `../../00-current/工程与规范.md` 的规则，不得声称可复现） |
+| **3 次干净重建逐字节复现** | **未做**（按 [`../../50-engineering/可复现性标准.md`](../../50-engineering/可复现性标准.md) 的规则，不得声称可复现） |
 | **实机** | **未做**（见 §7 判据） |
 
 > 附：`tools/lwjgl2/README.md` 里记的 SDK 路径 `/data/service/hnp/ohos-sdk.org/ohos-sdk_26.0.0.18/ohos/native` **本机已不存在**；
@@ -159,7 +160,7 @@ FML 的控制台 splash（`cpw.mods.fml.client.SplashProgress`）在自己的线
    - `shared ctx: eglCreateContext(share=...) failed: 0x30xx` + Java 侧 `LWJGL2 port: make-current failed`／`cannot create GL context`
    ⇒ splash 线程被"正当地"挡住（抛异常而不是跑飞）。此时看游戏是否继续（splash 被跳过）：
    继续 ⇒ 我们的目标已达成（splash 不可见而已）；不继续 ⇒ 再评估是否要"预置 `config/splash.properties`"
-   （**需要用户裁决**，因为那是写游戏目录）；
+   （属于安装期上游自认配置的允许边界，采用与否由拥有者裁决；见 [`游戏目录兼容性.md`](游戏目录兼容性.md) §2）；
 3. **仍崩** ⇒ 取 `/data/log/faultlog/faultlogger/` 的原生栈（本次因无 hs_err、DFX 只给了 tid，需要它才能继续收敛）。
 
 ## 8. 相关文件
@@ -194,7 +195,7 @@ FML 的控制台 splash（`cpw.mods.fml.client.SplashProgress`）在自己的线
 - ⇒ **"现在不崩"不能归功于 §5 的修复**：直接原因（至少在这一配置下）是 FML 关掉了 splash。
   §5 的修复**在本轮没有得到检验**（口径登记在 [`../../00-current/已知限制与待解.md`](../../00-current/已知限制与待解.md) 的 C11）。
   要检验它需显式打开一次：把该文件的 `enabled` 置 `true`（或删掉文件再跑一次，
-  注意这等于**写游戏目录里的 FML 配置** ⇒ 需用户裁决）。
+  属安装期上游自认配置的边界，需拥有者裁决；见 [`游戏目录兼容性.md`](游戏目录兼容性.md) §2）。
 - 另：`stuffs/test-forge/versions/1.7.10-Forge-OptiFine/config/splash.properties` 首次出现是 01:34（本次），
   而崩的 01:13 那次**没有**该文件 ⇒ "首次运行必崩、之后被 FML 自己关掉"这条路径本身也需要一次受控复现才能定论。
 

@@ -63,7 +63,7 @@ libjavajpeg.so（JPEG codec）、libmlib_image.so（图像加速）、liblcms.so
 | AWT/Java2D（6） | `libawt` `libawt_headless` `libfontmanager` `libjpeg` `libmlib_image` `liblcms` |
 | 兼容层 / 其它（2） | `libc6`（glibc→musl shim）、`libfreetype`（与 meowlwjgls 的 `libfreetype.so` **同哈希**） |
 
-> ⚠️ **与 meowjre 组的同名件**：本组与 meowjre 组有多个**同名但 `.dynstr`/哈希不同**的件（是 Java 8 那套的对应件；两套件各自在自己 HSP 里）⇒ **勿跨套混装**；组件类件（gl4es / lwjgl 等）在**两个 HSP 各有一份副本**，换件时**两个 HSP 都要同步**（见主仓 `工程与规范.md` §二 3.1）。
+> ⚠️ **与 meowjre 组的同名件**：本组与 meowjre 组有多个**同名但 `.dynstr`/哈希不同**的件（是 Java 8 那套的对应件；两套件各自在自己 HSP 里）⇒ **勿跨套混装**；组件类件（gl4es / lwjgl 等）在**两个 HSP 各有一份副本**，换件时**两个 HSP 都要同步**（见 [`构建安装与设备.md`](../50-engineering/构建安装与设备.md) §5）。
 
 ## B. 组件组（meowlwjgls，13 个；MC 运行时外围，Java 动态加载）
 > 现代 LWJGL **单代 3.4.3**（服务 1.13–1.21.x 与 ≥1.22；旧的 3.3.3 代已于 **2026-09-14 移除**，缺失成员由 overlay-3.4.3 的 5 个 3.4.x shim 补齐）；另有 legacy LWJGL2 `liblwjgl.so`（1.6.x–1.12.2）与 gen-agnostic 件（`tinyfd`/`vma`/`gl4es`/`SDL3`/`shaderc`/`spirv-cross`/JNA `libjnidispatch`，manifest tag `common`）。
