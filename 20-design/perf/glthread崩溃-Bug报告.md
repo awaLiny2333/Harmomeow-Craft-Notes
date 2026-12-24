@@ -4,6 +4,8 @@
 > 证据与实现：[`性能实验台与glthread-结论.md`](性能实验台与glthread-结论.md)、[`../../00-current/运行时环境变量.md`](../../00-current/运行时环境变量.md)（`MEOW_BT`）
 > 复现载体：Harmomeow Craft Launcher（HarmonyOS 上跑 Minecraft Java 的启动器，未改 MC 本体）
 > 本文为决策记录 / 证据存档，**不复述现状**；当前状态见 [现状基线.md §5 第 16 条](../../00-current/现状基线.md)。
+>
+> **2026-12-24 根因订正（以此为准）**：Mesa 25.0.1 `tc_texture_subdata` 的 **renderpass staging 分支**在 `parse_renderpass_info && tc->in_renderpass` 时越界读 `layer_stride*box->depth`（padding 行）＋前端线程直调 `pipe->buffer_subdata` 与 TC worker 竞态；上游 `5983a554616d` 已修。`glFlush` 有效是因为 `tc_flush` 置 `tc->in_renderpass=false` 并排空 batch，使后续上传走 `_tc_sync + pipe->texture_subdata` 安全路径。**旧“tc_texture_subdata 不拷贝客户端数据、flush 时才读 → UAF”解释不准确**；下方 2026-09-13 证据与崩溃链仍成立，根因/修法以本订正与 [`glthread-GL-guard-方案.md`](glthread-GL-guard-方案.md) 为准。
 
 ## 摘要（中文）
 
@@ -11,7 +13,7 @@
 开启 Mesa 的 threaded context（`GALLIUM_THREAD=1`）后，进程**随机（约 50%）**在加载屏或游玩中
 **SIGSEGV（SEGV_ACCERR）** 崩于访问**未映射内存 / guard 页**。崩溃指令位置不稳定——开 JIT 时落在
 **JVM JIT 代码缓存**，`-Xint` 时落在 **`libgallium-25.0.1.so` 调用 `memcpy` 读野指针**——说明
-**JIT 不是崩因**，根因是 **`libgallium`/Zink 在 glthread 下访问已释放/未映射内存**（内存安全 bug）。
+**JIT 不是崩因**，根因是 **Mesa `tc_texture_subdata` staging 分支的越界读/前端线程竞态**（内存安全 bug；2026-12-24 订正，见文首）。
 关闭 `GALLIUM_THREAD`（=0）则从不崩。应用侧（桥/EGL 生命周期/JVM 参数/着色器缓存）已逐条排除。
 
 ---
@@ -25,7 +27,8 @@ via the Harmomeow Craft launcher) **intermittently (~50%) crashes with SIGSEGV (
 **unmapped memory / guard pages**, during shader/pipeline compilation (loading screen) or mid-game.
 The faulting instruction is **not stable** — it lands in JVM JIT code when the JIT is on, and in
 **`libgallium-25.0.1.so` → `memcpy`** when running `-Xint` — so **JIT is not the cause**. Root cause is a
-**memory-safety bug (use-after-free / wild pointer) inside `libgallium`/Zink under glthread**.
+**memory-safety bug inside Mesa's glthread `tc_texture_subdata` renderpass staging branch** (over-read of
+padded client rows + frontend-thread `pipe->buffer_subdata` racing the TC worker; upstream `5983a554616d` fixes it).
 With `GALLIUM_THREAD=0` the app never crashes.
 
 ## Environment
@@ -145,8 +148,9 @@ bt#4  _mesa_TexSubImage2D+0x84     (GL entry: glTexSubImage2D)
 ```
 
 ⇒ **`glTexSubImage2D` (MC/LWJGL, Render thread) → `_mesa_TexSubImage2D` → `st_TexSubImage` →
-`tc_texture_subdata` (glthread) → `zink_buffer_subdata` → `memcpy(dst, <freed src>, 0x5DF0)`** — i.e. a
-**texture upload** (~24 KB) whose source pointer was freed before the threaded-context path consumed it.
+`tc_texture_subdata` (glthread) → `zink_buffer_subdata` → `memcpy(dst, <bad src>, 0x5DF0)`** — i.e. a
+**texture upload** (~24 KB) in the staging branch. The earlier "source pointer was freed" explanation was
+corrected on 2026-12-24 (staging over-read + frontend/TC race; see the correction at the top).
 This matches "crashes mostly late in loading" (texture-atlas upload peak).
 
 ## Analysis & exclusions (all A/B on-device)
@@ -167,15 +171,16 @@ This matches "crashes mostly late in loading" (texture-atlas upload peak).
 
 ## Suspected component
 
-`libgallium`/Zink's **glthread (`GALLIUM_THREAD=1`) path, interacting with the Huawei Vulkan driver's
-pipeline-cache code** (`<HM_GPU> Create pipeline cache` / `Get pipeline cache data`), yields **accesses to
-unmapped/freed memory**. Since `-Xint` isolates it to `libgallium`→`memcpy`, the corruption originates in
-the Mesa/Zink/driver stack, not in the app.
+`libgallium`/Zink's **glthread (`GALLIUM_THREAD=1`) `tc_texture_subdata` renderpass staging path** over-reads
+client rows (`layer_stride * depth`) and calls `pipe->buffer_subdata()` directly from the frontend thread,
+racing the TC worker. Since `-Xint` isolates it to `libgallium`→`memcpy`, the corruption originates in the
+Mesa/Zink/driver stack, not in the app. (Root cause corrected 2026-12-24; upstream `5983a554616d` fixes both.)
 
 ## Requested
 
-Fix the memory-safety issue in **Mesa glthread × Zink** and/or the **Huawei Vulkan driver's pipeline-cache
-path** (Maleoon 916), so `GALLIUM_THREAD=1` is stable.
+Fix the memory-safety issue in **Mesa glthread `tc_texture_subdata`** (over-read + frontend/TC race; upstream
+`5983a554616d`) and/or the **Huawei Vulkan driver's u_upload/pipeline-cache interaction** (Maleoon 916),
+so `GALLIUM_THREAD=1` is stable.
 
 ## Workaround
 
@@ -183,17 +188,23 @@ An **application-side workaround is implemented and shipped** (2026-09-14), pend
 
 - The launcher loads a small **GL guard** library as LWJGL's OpenGL library
   (`-Dorg.lwjgl.opengl.libname`). It forwards every GL name to the real
-  `libGLv4.so`, except `glTexSubImage2D`: after the real call it performs a
-  `glFlush()` (default) — or `glFinish()` — so the threaded-context queue
-  consumes the caller's pointer while it is still valid.
-- Enabled by default (advanced option "threaded render", modern render path only;
-  the gl4es/legacy path is unaffected). Verified on device: 0 fatal crashes over
-  many runs, plus a large FPS gain.
+  `libGLv4.so`, except the client-memory texture-upload family (8 entrypoints).
+  For non-quads paths (e.g. 26.x) it flushes after each upload (`glFlush()`, or
+  `glFinish()` via `MEOW_GUARD_SYNC`). For **1.15.x quads-enabled legacy GLv4**
+  it uses **smart preflush**: flush once *before* the first upload after a draw
+  (draw entrypoints set `quads_draw_dirty`), so the upload skips the staging
+  path; 1.16.x currently stays on `none` (modpack-tested; bare vanilla pending).
+- Enabled by default (per-instance "threaded render" toggle; modern desktop GL
+  path only; the gl4es/legacy path is unaffected). Verified on device: 0 fatal
+  crashes over many runs, plus a large FPS gain; 1.15 bare Fabric runs at 76 FPS
+  with smart preflush (2026-12-24).
 - Alternatively, keep `GALLIUM_THREAD=0` (opt out via the same option).
 
-This is a *compensation* for the Mesa-side defect; the correct place to fix it is
-`tc_texture_subdata` (copy the client data synchronously). See
-[`glthread-GL-guard-方案.md`](glthread-GL-guard-方案.md).
+This is a *compensation* for the Mesa-side defect; the correct upstream fix is
+`5983a554616d` (`tc_texture_subdata`: route via tc->base.buffer_subdata and pass
+`size` instead of `layer_stride * depth`). See
+[`glthread-GL-guard-方案.md`](glthread-GL-guard-方案.md) and
+`stuffs/research/1.14-glv4-animal-textures/code-review-1.15.md`.
 
 ## Attachments / references
 

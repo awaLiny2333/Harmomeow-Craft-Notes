@@ -438,7 +438,7 @@ r9 新增 `glCompileShader / glGetShaderiv / glGetShaderInfoLog / glLinkProgram 
 - **落地（2026-09-26）**：启动器「线程化渲染」开关改为**对 GL4ES 也生效**（`renderer.env ∈ {openglv4, gl4es}`；
   `GameLauncher.ets` 拼 `GALLIUM_THREAD=1`、`GameVersionsView.ets` 的 `glThreadSupported` 与 UI 提示同步）；
   `MEOW_GUARD_SYNC` 仍**只对桌面 GL 路径有意义**（GL4ES 路径无 guard ⇒ 对它是 no-op）。
-- **风险 / 未决（登记）**：GL4ES 路径**无 GL guard** ⇒ Mesa `tc_texture_subdata` 的客户端内存 UAF 未加保护；
+- **风险 / 未决（登记）**：GL4ES 路径**无 GL guard** ⇒ Mesa `tc_texture_subdata` 的 staging 越界/前端线程竞态未加保护（旧称“客户端内存 UAF”，2026-12-24 已订正；桌面 GL 路径由 guard 的 smart/后置 flush 补偿）；
   项目既有口径 = **MC ≤1.21.x 从不因它崩**（core 只服务 1.17–1.21.x）⇒ 现状接受（用户：出问题再说）；
   **FPE(<1.17) 子路径未验**、**长局稳定性未专项复测**。见 [`../../00-current/已知限制与待解.md`](../../00-current/已知限制与待解.md) §C（C9）。
 

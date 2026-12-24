@@ -19,7 +19,7 @@
 
 ## 当前状态
 
-- **支持窗口**：MC **1.6.x–26.4** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es（**1.16.x 的 2in1/tablet 自动档走 OpenGLv4 compat + GL_QUADS 兼容**）/ 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3；**≥26.3 自动档默认 Vulkan**（2in1/tablet 可回退 GL；手机无可用 GL 回退；GL4ES 仅低版本/兼容）。
+- **支持窗口**：MC **1.6.x–26.4** —— legacy LWJGL2 + gl4es / ≤1.16 gl4es（**1.15.x/1.16.x 的 2in1/tablet 自动档走 OpenGLv4 compat + GL_QUADS 兼容；1.15 smart flush / 1.16 none；1.14 及更早排除**）/ 1.17–26.2 单代 LWJGL3 3.4.3 / ≥26.3 SDL3；**≥26.3 自动档默认 Vulkan**（2in1/tablet 可回退 GL；手机无可用 GL 回退；GL4ES 仅低版本/兼容）。
 - **运行时**：官方 OpenJDK 26 + legacy Java 8，自持、零黑箱。
 - **已实现**：原版 / Fabric / Forge（1.7–1.20.1）/ NeoForge（1.20.2+）应用内安装；OpenGLv4（桌面 GL）/ GL4ES / Vulkan 渲染后端与自动选择 + 自编 SDL3 窗口层；离线与微软账户；版本隔离、显示缩放、全屏、触屏与虚拟按键。
 - **最新验证**：26.4 Fabric Loader 0.20.1（2in1 约 32 分钟 Vulkan 长跑，58 mod、无 Iris）、26.4 NeoForge `26.4.0.34-beta`（无额外 mod）、手机 26.3/26.4 Vulkan、26.4 Fabric OIT 短测、1.16.5 GL4ES 24-bit depth（r2）云层修复与 1.7.10 Forge / 1.20.6 Fabric 回归（2026-12-23 用户实机）、1.16.5 GL4ES + Sodium 0.2.0、1.16 与 1.16.5 OpenGLv4 GL_QUADS 兼容、1.16 GL4ES（2026-12-24 用户实机，`ebo2`）；**1.16.5 GL4ES + Sodium r2 maxlevel、1.7.10 Forge + OptiFine、1.20.6 GL4ES core、1.16 OpenGLv4 自动档（2026-12-24 用户实机，含 `MEOW_TEX_MAX_LEVEL=0` 逃生口；§5 第 36 条）、1.16.5 GL4ES + Sodium 0.2.0 雾修复（`glbool` 首版 → `glbool2` 归一化/规范路径重打；1.16.5+Sodium、1.7.10 Forge+OptiFine、1.20.6 GL4ES core 实机通过，宿主 EGL 复核通过；§5 第 37 条）、FPE `GL_RENDERER` 品牌化（`glbool2-mcrenderer`，宿主 EGL 复核 + 1.16.5/1.7.10 设备 F3 确认通过；§5 第 38 条）**；**26.3 OIT 有一次未复现 device lost（§C20 观察项）**。

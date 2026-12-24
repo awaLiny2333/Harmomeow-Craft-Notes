@@ -214,13 +214,13 @@ Forge 1.12.2 分支靠"**先把 `maven/**` 拷进去、下载时命中即跳**"�
 
 | 后端 | 适用 | 状态 |
 |---|---|---|
-| gl4es **FPE** | legacy 1.6.x–1.12.2 与 **≤1.16.x**（1.16.x 的 2in1/tablet 自动档另走 OpenGLv4 compat） | 实机可用 |
+| gl4es **FPE** | legacy 1.6.x–1.12.2、1.14 及更早与 1.15.x/1.16.x 无桌面 GL/显式 GL4ES（1.15.x/1.16.x 的 2in1/tablet 自动档另走 OpenGLv4 compat） | 实机可用 |
 | 系统桌面 GL（`libmeowglguard` → `libGLv4.so` = Mesa 25.0.1 Zink，GL 4.2 core/compat） | **≥1.17**（2in1/tablet） | 实机可用 |
 | gl4es **core**（`MEOW_GL3`，GL 3.2/3.3 core → 原生 GLES 3.2） | **≥1.17**（无桌面 GL 的设备） | 实机可用（r9/tls2） |
 | Vulkan（MC 原生 + 自研 `libmeowvulkan.so` shim） | **仅 MC ≥26.2** | 实机 70–80 FPS（26.3） |
 
 硬约束：**MC 1.17.1–1.19.4 要 GL 3.2 core，1.21.10/1.21.11 升到 GL 3.3 core**（含 UBO/`glMapBufferRange`/fence/instancing）⇒ gl4es FPE 对 ≥1.17 **结构性不可用**；1.13–1.16 反过来只能用 FPE（GLES 无固定管线）。
-⇒ Forge ≥1.13 的落点：**1.13–1.15.x 只有 FPE 一条路；1.16.x 的 2in1/tablet 自动档可走桌面 GL compat（GL_QUADS 兼容）；≥1.17 走桌面 GL core 或 gl4es core**。
+⇒ Forge ≥1.13 的落点：**1.13–1.14 只有 FPE 一条路；1.15.x/1.16.x 的 2in1/tablet 自动档可走桌面 GL compat（GL_QUADS 兼容；1.15 smart flush / 1.16 none；1.15 Forge/OptiFine 的 glBegin/glEnd 等常见 draw 已纳入 smart preflush 追踪，实机待验）；≥1.17 走桌面 GL core 或 gl4es core**。
 未验面：gl4es core 的 1.18.x / 1.20.x 其余 / 1.21.11（含 GL 3.3 core + UBO 世代）与性能；core 档还有"静默 no-op 陷阱"（`已知限制与待解.md` C8/C9/C10）。
 
 ### 4.5 平台限制
