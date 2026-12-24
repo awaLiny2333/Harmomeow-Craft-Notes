@@ -8,7 +8,7 @@
 ## 1. 路线与平台事实
 
 - MC ≤1.16 使用固定管线；GLES 3.2 无固定管线（`glMatrixMode` / `glEnableClientState` / `glFogfv` 等入口为 NULL）。系统桌面 GL 的 compat profile 走 Mesa Zink，Zink 的 compat/固定管线模拟不完整 ⇒ 贴图/文字错乱。
-- 因此 ≤1.16 / legacy 走 **自编 gl4es（FPE）**：在 GLES 上用生成式 shader 仿真固定管线，绕开 Zink 的 compat 路径；同一 `libgl4es.so` 亦承载 1.17–26.1 的 GL 3.2/3.3 core 后端（运行期 `MEOW_GL3` 分流）；**26.2 起不在 GL4ES 支持面**（启动期 SIGSEGV；GL 侧仅桌面 GL，可选 Vulkan）。
+- 因此 ≤1.16 / legacy 走 **自编 gl4es（FPE）**：在 GLES 上用生成式 shader 仿真固定管线，绕开 Zink 的 compat 路径；同一 `libgl4es.so` 亦承载 1.17–26.1 的 GL 3.2/3.3 core 后端（运行期 `MEOW_GL3` 分流）；**26.2 起不在 GL4ES 支持面**（启动期 SIGSEGV；有桌面 GL 走桌面 GL，无桌面 GL 自动走 Vulkan）。
 - **本机 GLES 栈也是 Mesa**：`libGLESv3.so`（Mesa ES 前端）→ `libgallium-25.0.1.so` → Zink → Vulkan → Maleoon 916。`GALLIUM_THREAD` 对 GL4ES 路径同样有效；「线程化渲染」逐版本开关对桌面 GL 与 GL4ES 后端都置 `GALLIUM_THREAD`。
 - gl4es 不管 `OHNativeWindow` / EGL：宿主（桥）先建 GLES context + window surface 并 make current，再调 `initialize_gl4es()`。
 - 设备门：无 `/system/lib64/libGLv4.so` 的设备（手机）不落桌面 GL；`≥26.3` 的 SDL3 / renderpearl 路径接不上 gl4es，自动档走 Vulkan。

@@ -135,7 +135,7 @@
 | gl4es **core**（`MEOW_GL3`） | 1.17–26.1 无桌面 GL 的设备 | GL 3.2/3.3 core → GLES 3.2；26.2+ 不走 GL4ES |
 | Vulkan（`libmeowvulkan.so` shim） | 仅 MC ≥26.2；≥26.3 自动档默认 | 26.x 才相关 |
 
-- Forge 1.13–1.16.5 的落点：**1.13/1.14 只有 gl4es FPE 一条路**；**1.15.x/1.16.x 的 2in1/tablet 自动档走桌面 GL compat**（GL_QUADS 兼容；1.15 smart preflush / 1.16 none），无桌面 GL 设备走 gl4es FPE；**1.17–26.1 走桌面 GL core 或 gl4es core；26.2 仅桌面 GL（≥26.2 可 Vulkan；≥26.3 自动档 Vulkan）**。实际现状见 [`版本支持边界.md`](../../00-current/版本支持边界.md)、[`1.16.5-QUADS与Sodium-修复.md`](../render/gl-common/1.16.5-QUADS与Sodium-修复.md)。
+- Forge 1.13–1.16.5 的落点：**1.13/1.14 只有 gl4es FPE 一条路**；**1.15.x/1.16.x 的 2in1/tablet 自动档走桌面 GL compat**（GL_QUADS 兼容；1.15 smart preflush / 1.16 none），无桌面 GL 设备走 gl4es FPE；**1.17–26.1 走桌面 GL core 或 gl4es core；26.2 有桌面 GL 走桌面 GL、无桌面 GL 自动 Vulkan（≥26.2 可 Vulkan；≥26.3 自动档 Vulkan）**。实际现状见 [`版本支持边界.md`](../../00-current/版本支持边界.md)、[`1.16.5-QUADS与Sodium-修复.md`](../render/gl-common/1.16.5-QUADS与Sodium-修复.md)。
 
 ### 4.3 平台限制
 

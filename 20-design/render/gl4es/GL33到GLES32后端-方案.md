@@ -11,7 +11,7 @@
 - **一份 `libgl4es.so`** 同时服务：
   - ≤1.16 与 1.6.x–1.12.2 legacy：FPE 固定管线路径（`MEOW_GL3` 关）；
   - **1.17–26.1**：GL 3.2/3.3 core → GLES 3.2 后端（运行期 `MEOW_GL3=1`）。
-- 目标是让**没有 `/system/lib64/libGLv4.so` 的设备**也能跑 1.17–26.1；**26.2 起不在 GL4ES 支持面**（启动期 SIGSEGV；GL 侧仅桌面 GL，可选 Vulkan）；2in1/tablet 上作为可选后端（自动档仍优先系统桌面 GL）。
+- 目标是让**没有 `/system/lib64/libGLv4.so` 的设备**也能跑 1.17–26.1；**26.2 起不在 GL4ES 支持面**（启动期 SIGSEGV；有桌面 GL 走桌面 GL，无桌面 GL 自动走 Vulkan）；2in1/tablet 上作为可选后端（自动档仍优先系统桌面 GL）。
 - 分流信号：桥在 `JLI_Launch` 前已置 `MEOWCRAFT_GL_PROFILE=core|compat`；「GL4ES」档对 1.17–26.1 自动置 `MEOW_GL3=1`；桥据此建 ES 3.2 上下文并跳过 FPE init。
 - 非目标：MC **26.2+** 的 GL4ES 支持（§C19）、MC ≥26.3 的 SDL3 / renderpearl 路径（接不上 gl4es，自动档走 Vulkan，§B11）；compute / tessellation / geometry shader（MC 不引用）；GL 4.x。
 
@@ -93,7 +93,7 @@ per-program 表：`attrs[]`（name→location）、`varyings[]`（vsh out / fsh 
 
 - 桥 `egl_gl.c`：`MEOW_GL3=1` 时建 **ES 3.2** 上下文（`EGL_CONTEXT_CLIENT_VERSION=3` + `EGL_CONTEXT_MINOR_VERSION=2`），gl4es `glXGetProcAddress` 改服务 `meowcore_*` 面，跳过 FPE init；`initialize_gl4es()` 时序不变（context current 之后）。
 - 启动器：`-Dorg.lwjgl.opengl.libname=libgl4es.so`；`MEOW_GL3` 由「GL4ES」档对 1.17–26.1 自动置 1（启动期开关，非逐帧调优）；不注入额外 env。
-- 当前后端选择：无桌面 GL 的设备在 1.17–26.1 自动档落 GL4ES core；26.2 无桌面 GL 不支持；2in1/tablet 默认桌面 GL，GL4ES 可选；≥26.3 自动档默认 Vulkan。`MEOW_GL3` / `MEOWCRAFT_GL_PROFILE` 见 [`运行时环境变量.md`](../../../00-current/运行时环境变量.md) §1。
+- 当前后端选择：无桌面 GL 的设备在 1.17–26.1 自动档落 GL4ES core；26.2 无桌面 GL 自动档走 Vulkan；2in1/tablet 默认桌面 GL，GL4ES 可选；≥26.3 自动档默认 Vulkan。`MEOW_GL3` / `MEOWCRAFT_GL_PROFILE` 见 [`运行时环境变量.md`](../../../00-current/运行时环境变量.md) §1。
 - **glthread**：core 的 GLES 栈也是 Mesa/Zink ⇒ `GALLIUM_THREAD=1` 对 core 有效（1.20.6 + Fabric + Sodium 实测 50–60 → 90 FPS）；GL4ES 路径无 GL guard，`GALLIUM_THREAD` 下的 staging 竞态无应用侧保护（在册，§C9/C10）。
 - **LWJGL 取址**：MC ≤1.21.x 走 GLFW，GL 函数指针经 `glfwGetProcAddress`（GLFW stub/桥）解析；`-Dorg.lwjgl.opengl.libname` 只是库名/兜底。MC ≤1.21.x 的函数指针变体（如 `nglShaderSource`）最终调原生名，shim 只需导出原生名。
 
