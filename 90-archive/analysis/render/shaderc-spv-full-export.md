@@ -77,6 +77,6 @@ cmake ... -DCMAKE_SHARED_LINKER_FLAGS="$SPV_LINK_FLAGS"
 
 ## 相关
 
-- [`../../00-current/版本支持边界.md`](../../../00-current/版本支持边界.md)「26.4（JNA + SPV）」。
+- [`../../20-design/render/shaderc/SPV全量导出-契约.md`](../../../20-design/render/shaderc/SPV全量导出-契约.md)。
 - [`../../00-current/现状基线.md`](../../../00-current/现状基线.md) §5 第 13、30 条。
 - 主仓 `tools/shaderc/README.md`、`tools/README.md`。

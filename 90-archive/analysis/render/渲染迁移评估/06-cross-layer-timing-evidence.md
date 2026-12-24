@@ -112,5 +112,5 @@
   （`:265-271`,`:316-329`）；只对 8 个贴图上传入口返回 wrapper（`:332-355`）。
 - 逐级次序 **guard → `libGLv4.so` → Zink → Vulkan**：前两跳由 guard 直接 `dlopen`/`dlsym` 证实
   （`:255`,`:327`）；**Zink→Vulkan 是系统 `libGLv4.so` 自身的实现**（设备 GL 画像：`Mesa 25.0.1` /
-  renderer `zink Vulkan 1.2(Maleoon 916)`），出处见 [`../../00-current/版本支持边界.md`](../../../../00-current/版本支持边界.md)，
+  renderer `zink Vulkan 1.2(Maleoon 916)`），出处见 [`../../20-design/render/gl-common/渲染链-结论.md`](../../../../20-design/render/gl-common/渲染链-结论.md) §2.3，
   非 guard 代码可证。
