@@ -1,6 +1,6 @@
 # libshaderc：导出 SPIRV-Tools C API 全量符号（MC 26.4 的 SPV 校验）
 
-> 机制 / 构建契约档。当前状态、产物与验收见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 30 条；
+> 机制 / 构建契约档。当前状态与验收见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 30 条；产物/哈希见 [`per-so-catalog.md`](../../../30-supply-chain/per-so-catalog.md) / [`assets-digests.txt`](../../../30-supply-chain/assets-digests.txt)；
 > 构建参数与产物哈希见 主仓 `tools/shaderc/README.md`。证据与排查记录见归档 [`shaderc-spv-full-export.md`](../../../90-archive/analysis/render/shaderc-spv-full-export.md)。
 
 ## 机制
@@ -20,6 +20,5 @@
 
 ## 相关
 
-- [`版本支持边界.md`](../../../00-current/版本支持边界.md)「26.4（JNA + SPV）」。
-- [`现状基线.md`](../../../00-current/现状基线.md) §5 第 13、30 条。
+- [`现状基线.md`](../../../00-current/现状基线.md) §5 第 13、30 条（26.4 适配）。
 - 主仓 `tools/shaderc/README.md`、`tools/README.md`。

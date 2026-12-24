@@ -1,6 +1,6 @@
 # gl4es FPE：`GL_TEXTURE_MAX_LEVEL` 与 mipmap 完整性修复
 
-> 机制 / 边界档；当前随包件与验收状态见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 36 条，
+> 机制 / 边界档；验收状态见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 36 条；随包件/哈希见 [`per-so-catalog.md`](../../../30-supply-chain/per-so-catalog.md) 与主仓 `tools/gl4es/README.md`；
 > 已知边界见 [`已知限制与待解.md`](../../../00-current/已知限制与待解.md) §C23；操作见主仓 `tools/gl4es/README.md`。
 > 取证与评审记录见归档 [`gl4es纹理mipmap-MAX_LEVEL修复.md`](../../../90-archive/analysis/render/gl4es纹理mipmap-MAX_LEVEL修复.md)。
 
@@ -35,4 +35,4 @@
 - 宿主单测 `tools/gl4es/tests/test_max_level.c` 覆盖纯决策/能力/目标/回退分支；构建/ELF/产物哈希见主仓 `tools/gl4es/README.md`。
 - FPE 桥请求 ES2 上下文（`EGL_CONTEXT_CLIENT_VERSION=2` / `LIBGL_ES=2`），但本机 Mesa 在该上下文报 `GL_VERSION=OpenGL ES 3.2`；因此能力判定同时信任 `GL_VERSION`，不能只看 `hardext.esversion`。
 - 纯 ES2 且无扩展的驱动无法转发 MAX_LEVEL：保留上游 fallback，原 MAX_LEVEL 跨 sprite 混色不保证消除（`已知限制与待解.md` §C23）；该路径由宿主单测覆盖，设备侧不在当前实机验收范围（验收状态见 `现状基线.md` §5 第 36 条）。
-- 实机验证矩阵与当前随包件见 `现状基线.md` §5 第 36 条。
+- 实机验证矩阵见 `现状基线.md` §5 第 36 条；当前随包件/哈希见 `per-so-catalog.md` 与主仓 `tools/gl4es/README.md`。

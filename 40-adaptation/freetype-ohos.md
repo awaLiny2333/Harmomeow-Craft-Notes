@@ -47,7 +47,7 @@ sh Harmomeow-Craft-Launcher/tools/freetype/build_freetype_meow.sh --src <源码�
 
 1. `git -C ref/freetype fetch origin tag VER-2-15-0`；用 `rebuild_for_meowcraft.sh` 重建（wrapper 默认 tag 已为 `VER-2-15-0`）。
 2. 核对导出面、`DT_NEEDED`、SONAME；按需更新 `assets-digests.txt` 等台账。
-3. 重做两个 HSP + entry HAP 并装机，以正常/含 hinting 的 TTF 资源包复验字体（含中文/聊天/F3）；当前件实机验收待完成。
+3. 重做两个 HSP + entry HAP 并装机，以正常/含 hinting 的 TTF 资源包复验字体（含中文/聊天/F3）；**当前件随两个 HSP 装入；26.4/26.3 常规启动已由 `现状基线` §5 第 41 条确认；含 TTF 资源包的字体路径未专项验收**。
 
 ## 当前限制与残留
 

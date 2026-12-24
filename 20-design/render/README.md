@@ -27,6 +27,7 @@
 
 - [GL33到GLES32后端-方案.md](gl4es/GL33到GLES32后端-方案.md) — 一份 `libgl4es.so`：≤1.16/legacy 走 FPE、1.17–26.1 走 GL 3.2/3.3 core → GLES 3.2 的架构、入口/翻译/修面/边界（26.2+ 不走 GL4ES）。
 - [legacy渲染-方案.md](gl4es/legacy渲染-方案.md) — ≤1.16 与 legacy 的 GLES + gl4es 路径、桥集成契约与关键坑。
+- [深度缓冲-24位-修复.md](gl4es/深度缓冲-24位-修复.md) — gl4es 保留 24-bit 深度缓冲（`GL_OES_depth24` / RBO / depth 尺寸查询），修复 MC 1.16.5 Fancy 3D 云 Z-fighting。
 - [纹理mipmap-MAX_LEVEL-修复.md](gl4es/纹理mipmap-MAX_LEVEL-修复.md) — `GL_TEXTURE_MAX_LEVEL` 与 mipmap 完整性：能力/目标单一决策与全部 mip 合成路径。
 - [glGetBooleanv能力查询-修复.md](gl4es/glGetBooleanv能力查询-修复.md) — `glGetBooleanv` 桌面能力查询（71 项）由 gl4es 状态回答并归一化。
 

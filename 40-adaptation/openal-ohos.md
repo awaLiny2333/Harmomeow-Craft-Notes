@@ -24,7 +24,7 @@
    - 中性别名 `MeowBufferQueueItf` / `MeowBufferQueueState` / `MeowDataLocator_BufferQueue`，OHOS 映射到 OH buffer queue；
    - OHOS 回调多一个 `size` 参数；创建 player / recorder 时不请求可选接口，随后 `GetInterface` 取缓冲队列；
    - 编译掉 Android 专有的 stream type / recording preset 配置块；`jni.h` 仅在非 OHOS 引入。
-   - **dynload 修正**：原补丁让 `SLES_SYMBOLS(LOAD_SYMBOL)` 用 `#f` 加载宏名 `MEOW_SL_IID_BUFFERQUEUE`（不会展开 ⇒ 找不到符号；OHOS 实际导出 `SL_IID_OH_BUFFERQUEUE`）。现改为独立别名 `MEOW_SL_IID_BUFFERQUEUE_LOAD` + 二级字符串化，`strings` 中加载名已是 `SL_IID_OH_BUFFERQUEUE`；`ALSOFT_DRIVERS=opensl` 回退路径恢复可用。
+   - **dynload 修正**：原补丁让 `SLES_SYMBOLS(LOAD_SYMBOL)` 用 `#f` 加载宏名 `MEOW_SL_IID_BUFFERQUEUE`（不会展开 ⇒ 找不到符号；OHOS 实际导出 `SL_IID_OH_BUFFERQUEUE`）。现改为独立别名 `MEOW_SL_IID_BUFFERQUEUE_LOAD` + 二级字符串化，`strings` 中加载名已是 `SL_IID_OH_BUFFERQUEUE`；`ALSOFT_DRIVERS=opensl` 回退路径符号已修复（待专项实机验收）。
 2. **OHAudio 后端**（`patch_openal_ohaudio.py` + `tools/openal/ohaudio/{ohaudio.cpp,ohaudio.h}`）：新增 `alc/backends/ohaudio.cpp` 并注册为默认；详见 [`ohaudio-backend.md`](ohaudio-backend.md)。
 3. **导出补全**（`patch_openal_events_export.py`）：1.24.x 的导出受 `-Wl,--version-script=libopenal.version`（`local: *`）与 `ALC_API` 双重控制；上游 `alcEventIsSupportedSOFT` / `alcEventControlSOFT` / `alcEventCallbackSOFT` 两处都缺 ⇒ 默认被裁。补丁补 `ALC_API` 并列进 `libopenal.version`，保证 MC（LWJGL dlsym）可见。
 
@@ -63,6 +63,8 @@ sh Harmomeow-Craft-Launcher/tools/openal/build_openal_meow.sh --src <源码树> 
 - 上游 `opensl.cpp` 格式串在 OHOS 下 `SLresult` 为 64 位、`-Wformat` 告警；仅错误路径日志，不阻断。
 - 诊断探针：`ohaudio.cpp` 保留一条一次性 hilog probe（tag `MeowOHAudio`）；桥固定 `ALSOFT_LOGLEVEL=0` 关闭 OpenAL 自身日志。
 - 其余延迟与 FAST 相关限制见 [`ohaudio-backend.md`](ohaudio-backend.md) §9。
+- **OpenSL 回退**：dynload IID 符号已修，尚未做 `ALSOFT_DRIVERS=opensl` 的专项实机验收。
+- **OpenAL 1.25.2 暂不升级**：当前 Clang 15 / libc++15 编不动其 C++20 源码。
 
 ## 相关
 

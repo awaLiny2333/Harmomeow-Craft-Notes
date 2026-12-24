@@ -1,6 +1,6 @@
 # gl4es：`glGetBooleanv` 桌面能力查询修复（Sodium 1.16.5 雾缺失）
 
-> 机制 / 边界档；当前随包件与实机状态见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 37 条，
+> 机制 / 边界档；实机状态见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 37 条；随包件/哈希见 [`per-so-catalog.md`](../../../30-supply-chain/per-so-catalog.md) 与主仓 `tools/gl4es/README.md`，
 > 已知边界见 [`已知限制与待解.md`](../../../00-current/已知限制与待解.md) §C24；操作见主仓 `tools/gl4es/README.md`。
 > 诊断取证与独立审查见归档 [`gl4es-glGetBooleanv能力查询修复.md`](../../../90-archive/analysis/render/gl4es-glGetBooleanv能力查询修复.md)。
 

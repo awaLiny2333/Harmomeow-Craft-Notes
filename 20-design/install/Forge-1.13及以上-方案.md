@@ -13,7 +13,7 @@
   - **应用内安装**：1.7–1.12.2 走**零 JVM** 链（legacy ≤1.8.9 解包 `install`+`versionInfo`；1.12.2 `spec:0` + 0 processor 纯复制）；**1.13–1.20.1** 走 **processor 链**（`installForgeNewVersion` + `common/data/ForgeNewInstaller.ets`）。
   - **启动侧**：1.13–1.20.1 的 Forge 实例（含外部创建）可识别并启动；1.7–1.12.2 走 LaunchWrapper + Java 8 legacy 套（见 [`启动链-总览.md`](../launch/启动链-总览.md) §2）。
 - **③ 代（`ForgeBootstrap`，1.20.3+）**：**政策上范围外**，但**不是技术必然**——直启加载器主类后 ③ 代启动侧当前可用（见 §5.4 与现状基线 §5 第 28 条）；**应用内安装未适配**（③ 代另有 `hideExtract` / `serverJarPath` / `path` 带 `:shim` 等形态差异，安装链按 ①② 代建模）。
-- **1.20.2–1.20.4**：未取样，**不写入支持面**；③ 代确切切点未定位（已知 `1.20.1` 属 ② 代、`1.20.6` 属 ③ 代）。
+- **1.20.2–1.20.4**：**已补样**（1.20.3 / 1.20.4 真 installer 取证），**不写入支持面**；②→③ 切点 = **1.20.2 → 1.20.3**（1.20.2 主类为 `net.minecraftforge.bootstrap.BootstrapLauncher`，不在 `REAL_CLASSPATH_MAIN_CLASSES`；1.20.3+ 才是 `net.minecraftforge.bootstrap.ForgeBootstrap`）。
 - **独立 OptiFine**（无 Forge / 无 LiteLoader）不在支持范围；`launchWrapperOptifineOrder` 的"丢 `optifine:launchwrapper-of`、OptiFine 置末"只在 Forge / LiteLoader 与 OptiFine 共存前提下成立（见 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) §J4）。
 - **安装写入边界**：只写 `versions/<id>/**` 与共享 `libraries/**`（+ assets）；不写 `launcher_profiles.json`、不留 installer / `install_profile.json`、不写我们的私有状态到游戏目录（[`游戏目录兼容性-契约.md`](../storage/游戏目录兼容性-契约.md) §2）。
 
@@ -179,7 +179,7 @@
 ### 5.3 支持范围与已验证面
 
 - **支持面**：Forge 1.7–1.20.1（启动 + 应用内安装；≤1.12.2 零 JVM，1.13–1.20.1 processor 链）。
-- **启动已验证面**（以 [`现状基线.md`](../../00-current/现状基线.md) §5 第 28 条为准）：**1.16.5**（① 代，Java 8）与 **1.20.1**（② 代，Java 26，真树形态）已进游戏；1.21.1（③ 代）可进游戏界面并干净退出（政策范围外）。**未单独验收**：1.13.2 / 1.14.x / 1.15.x（① 代中段）、1.17.1 / 1.18.2 / 1.19.x（② 代其余）、1.20.2–1.20.4（未取样）。
+- **启动已验证面**（以 [`现状基线.md`](../../00-current/现状基线.md) §5 第 28 条为准）：**1.16.5**（① 代，Java 8）与 **1.20.1**（② 代，Java 26，真树形态）已进游戏；1.21.1（③ 代）可进游戏界面并干净退出（政策范围外）。**未单独验收**：1.13.2 / 1.14.x / 1.15.x（① 代中段）、1.17.1 / 1.18.2 / 1.19.x（② 代其余）、1.20.2–1.20.4（已补样，不写入支持面）。
 - **边界**：1.17–1.17.1 在 Java 26 上的 `securejarhandler 0.9.54 / 1.0.8` 风险已登记（§C14）；`mergeModules` 缺点名件（§J1）；`DOWNLOAD_MOJMAPS`（§J2）；phone 侧无法装（§4.3）。
 
 ### 5.4 随包桩件与 `com.mojang.text2speech`

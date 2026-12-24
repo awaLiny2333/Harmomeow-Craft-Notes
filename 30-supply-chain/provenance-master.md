@@ -100,7 +100,7 @@
 | gl4es | ptitSeb/gl4es | MIT | `ref/gl4es`（v1.1.7） | OHOS 交叉编 + 自有 delta（GL3 core / depth24 / QUADS / MAX_LEVEL / glbool / 品牌化） |
 | SDL3 | libsdl-org/SDL | Zlib | `ref/SDL` worktree `ref/SDL-3.4.22`（tag `release-3.4.22`） | 自研 `ohos` 视频 / 鼠标 / Vulkan WSI 驱动 + 补丁 |
 | shaderc / SPIRV-Cross | google/shaderc、KhronosGroup/* | Apache-2.0 | `ref/{shaderc,glslang,SPIRV-Tools,SPIRV-Headers,spirv-cross}`（按官方 natives 钉修订） | OHOS 交叉编 + 强制导出 SPIRV-Tools C API 全量 |
-| libffi | libffi 项目 | MIT | `stuffs/research/libffi/libffi-3.8.3`（release tarball） | OHOS 交叉编为 LWJGL core 静态库 |
+| libffi | libffi 项目 | MIT | `stuffs/research/libffi/libffi-3.8.3`（release tarball） | OHOS 交叉编为 LWJGL core 静态库；3.8.3 修复覆盖 GHSA 的 aarch64 / closure / static-tramp 路径；`libffi.a` = `af2e61cf…` / 120,022 B |
 | ASM（随包 9.9.1 ×5） | OW2 ASM | BSD-3-Clause | Maven Central `org.ow2.asm:{asm,asm-analysis,asm-commons,asm-tree,asm-util}:9.9.1` | 原样随包（extras tar `asm9/` 子目录）；启动期供 `needsAsmOverride` 覆盖旧 ASM |
 | OpenAL Soft | kcat/openal-soft | LGPL-2.0-or-later | `ref/openal-soft`（tag `1.24.3`） | OHOS 移植 + OHAudio 后端 + 导出 `ALC_SOFT_system_events` |
 | FreeType | FreeType 项目 | FTL（双许可 FTL/GPLv2） | `ref/freetype`（`VER-2-15-0`） | OHOS 交叉编（zlib only），无源码改动 |

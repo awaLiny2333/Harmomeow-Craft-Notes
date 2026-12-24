@@ -1,6 +1,6 @@
 # GL 3.2/3.3 core → GLES 3.2 后端（一份 `libgl4es.so`）
 
-> 定位：**当前机制 / 边界档**。状态、产物与验收见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 26 条；
+> 定位：**当前机制 / 边界档**。状态与验收见 [`现状基线.md`](../../../00-current/现状基线.md) §5 第 26 条；产物/哈希见 [`per-so-catalog.md`](../../../30-supply-chain/per-so-catalog.md) / [`assets-digests.txt`](../../../30-supply-chain/assets-digests.txt)；
 > 版本支持面见 [`版本支持边界.md`](../../../00-current/版本支持边界.md)；已知边界见
 > [`已知限制与待解.md`](../../../00-current/已知限制与待解.md) §A8 / §C8–C10 / §C19 / §I；
 > 方案过程、逐轮记录与证据见归档 [`GL33到GLES32-后端-方案.md`](../../../90-archive/analysis/render/GL33到GLES32-后端-方案.md)。

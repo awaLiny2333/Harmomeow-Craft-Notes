@@ -1,7 +1,7 @@
 # ≤1.16 legacy 正确渲染：GLES + gl4es
 
-> 定位：**当前路径档**（≤1.16 / legacy 的 GLES + gl4es 集成契约与关键坑）。状态、产物与验收矩阵见
-> [`现状基线.md`](../../../00-current/现状基线.md) §5 第 2、8、26 条与 [`版本支持边界.md`](../../../00-current/版本支持边界.md)；
+> 定位：**当前路径档**（≤1.16 / legacy 的 GLES + gl4es 集成契约与关键坑）。状态与验收矩阵见
+> [`现状基线.md`](../../../00-current/现状基线.md) §5 第 2、8、26 条与 [`版本支持边界.md`](../../../00-current/版本支持边界.md)；产物/哈希见 [`per-so-catalog.md`](../../../30-supply-chain/per-so-catalog.md) / [`assets-digests.txt`](../../../30-supply-chain/assets-digests.txt)；
 > 已知边界见 [`已知限制与待解.md`](../../../00-current/已知限制与待解.md) §C9/§C11。
 > 调研与落地过程见归档 [`legacy渲染-gl4es-落地方案.md`](../../../90-archive/analysis/render/legacy渲染-gl4es-落地方案.md)；核心 GL 3.2/3.3 后端见 [`GL33到GLES32后端-方案.md`](GL33到GLES32后端-方案.md)。
 
@@ -17,7 +17,8 @@
 
 - **gl4es 源码**：`ref/gl4es` = 上游 ptitSeb/gl4es **v1.1.7**（`v1.1.6-91-g81547d98`，MIT），不依赖 glslang/SPIRV-Cross（FPE 用内建 `shaderconv.c` / `fpe_shader.c`）；core 后端运行期 `dlopen` 同目录 `libshaderc.so` + `libspirv-cross.so`。
 - **构建**：`tools/gl4es/`（`NOX11=1 NOEGL=1 NO_INIT_CONSTRUCTOR=1`；工具链复用 `tools/sdl/sdl_ohos.toolchain.cmake` 做 OHOS→Linux 伪装，避免漏编 `glx/*`）；覆盖式 delta 在 `deltas/glcore/`；产物 `libgl4es.so` 随包（`libs/meowlwjgls/libs/arm64-v8a/`，`natives.manifest` tag `common`），`DT_NEEDED` 仅 `libc.so`。
-- 当前能力组成 = depth24 + 1.16.5/Sodium 0.2.0 的 QUADS / 静态 EBO 快速路径 + mipmap/MAX_LEVEL + `glGetBooleanv` + `GL_RENDERER` 品牌化（逐项见 `现状基线.md` §5 第 26、36、37、38 条；操作见主仓 `tools/gl4es/README.md`）。
+- 当前能力组成 = [24-bit 深度缓冲](深度缓冲-24位-修复.md) + 1.16.5/Sodium 0.2.0 的 QUADS / 静态 EBO 快速路径 + mipmap/MAX_LEVEL + `glGetBooleanv` + `GL_RENDERER` 品牌化（逐项见 `现状基线.md` §5 第 26、36、37、38 条；操作见主仓 `tools/gl4es/README.md`）。
+- **FPE `GL_RENDERER` 品牌化**：只改 FPE 的 `GL_RENDERER`（`GL4ES using <真实 GLES renderer>` → `Meowcraft GL4ES using <真实 GLES renderer>`）；`GL_VERSION` 仍为 `2.1 gl4es wrapper 1.1.7`，`GL_MAJOR_VERSION` / `GL_MINOR_VERSION` 与 `renderer_string[128]` 不变；core 后端（`meowcore`）不受影响。覆盖式 delta = `deltas/glcore/src/gl/getter.c`（相对上游 1 行）；宿主 EGL 复核与 F3 验收见 `现状基线.md` §5 第 38 条与主仓 `tools/gl4es/README.md`。
 
 ## 3. 集成契约
 
@@ -36,7 +37,7 @@
 
 ## 5. 当前验收与边界
 
-- 已验矩阵（2in1 + 手机：1.16.5 / legacy / 1.7.10 OptiFine / 1.20.6 core 等；另 26.1 / 26.1.2 用户实机）与仍待验项以 `现状基线.md` §5 第 26 条为准；1.15.x/1.16.x 的 2in1/tablet 自动档走 OpenGLv4 compat（见 [`1.16.5-QUADS与Sodium-修复.md`](../gl-common/1.16.5-QUADS与Sodium-修复.md)）。
+- 已验矩阵（2in1 + 手机：1.16.5 / legacy / 1.7.10 OptiFine / 1.20.6 core 等；另 26.1 / 26.1.2 用户实机；**1.13 / 1.14 / 1.15 GL4ES 用户实机〔2in1〕**）与仍待验项以 `现状基线.md` §5 第 26 条为准；1.15.x/1.16.x 的 2in1/tablet 自动档走 OpenGLv4 compat（见 [`1.16.5-QUADS与Sodium-修复.md`](../gl-common/1.16.5-QUADS与Sodium-修复.md)）。
 - **GL4ES 支持面、26.2 失败与 ≥26.3 路径**见 [`版本支持边界.md`](../../../00-current/版本支持边界.md) 与 [`已知限制与待解.md`](../../../00-current/已知限制与待解.md) §C19/§B11。
 - 雾与能力查询相关当前限制：见 `已知限制与待解.md` §C12（OptiFine 平面雾变体）与 §C24（`glGetBooleanv` 未覆盖项）。
 
