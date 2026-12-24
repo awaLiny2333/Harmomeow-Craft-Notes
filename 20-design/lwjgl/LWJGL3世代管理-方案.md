@@ -13,7 +13,7 @@
 | 世代表 | `LWJGL_GEN_TABLE` 单行（就近归并，不按版本硬失败） |
 | jar 表 | `LWJGL_GEN_JARS` 单 jar；`EXPECTED_EXTRA_JARS` 白名单 |
 | 令牌 | `EXTRAS_VERSION`（换 tar 内容必递增，见 §4；现役 `20261001-drop-meow-launcher`，值以 `assets-digests.txt` 为准） |
-| natives | 世代号紧跟基名：`liblwjgl_343{,_opengl,_stb}.so`（同扁平目录）；`liblwjgl_343.so` 含 F2 对齐 clamp（`posix_memalign` alignment `< sizeof(void*)` 的 musl 修复）并链 libffi 3.8.0 |
+| natives | 世代号紧跟基名：`liblwjgl_343{,_opengl,_stb}.so`（同扁平目录）；`liblwjgl_343.so` 含 F2 对齐 clamp（`posix_memalign` alignment `< sizeof(void*)` 的 musl 修复）并链 libffi 3.8.3 |
 | 兼容面 | overlay-3.4.3 的 **5 个 3.4.x 兼容 shim**（§3） |
 | 工具 | `tools/lwjgl/`：`build_lwjgl_jar.sh` / `build_lwjgl_natives.sh` / `gen_glcap.py` / `build_libffi.sh` / `install_natives.sh` / `pack_extras.py` / `mc_lwjgl_compat_check.py` / `build_lwjgl_vma.sh` / `build_lwjgl_core_aligned_alloc_fix.sh` / `rebuild_for_meowcraft.sh` |
 
@@ -47,7 +47,7 @@
 - `build_lwjgl_jar.sh` 支持重复 `--overlay`（后传的覆盖先传的）；若 `deltas/overlay-<VERSION>` 存在却未传则报错（防漏传导致 jar 缺版本钉死文件）。overlay 源必须位于 `org/**` 下；合并时 overlay class 覆盖官方 class。
 - `GLCapabilities` 由 `tools/lwjgl/gen_glcap.py` 从官方文件生成：注入 `RendererInit.onCreateCapabilities` / 删版本守卫 / 去短路 / `reportMissing`→false；槽位数必须与 natives 同版本（C 侧 `tlsGetFunction(index)`）。
 - `GLFW.java`(3.4.3) = 公共版 + 3.4.x 独有 **IME/preedit** 三方法（MC 26.x 的 `InputConstants`/`TextInputManager` 使用）；Java-only 实现，桥零改动。
-- **libffi 3.8.0**：LWJGL ≥3.4.x 链 `ffi_call_plan_*`，3.4.4 不兼容；`tools/lwjgl/build_libffi.sh` 交叉编。
+- **libffi 3.8.3**：LWJGL ≥3.4.x 链 `ffi_call_plan_*`，3.4.4 不兼容（3.8.0 起具备）；`tools/lwjgl/build_libffi.sh` 交叉编。
 
 ### 1.4 native 命名与两处锁步
 

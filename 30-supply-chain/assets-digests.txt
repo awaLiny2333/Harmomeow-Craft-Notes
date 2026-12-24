@@ -1,5 +1,5 @@
 # Runtime assets digest (SBOM baseline)
-# SBOM revision: v55 (2026-12-24) — 67 bundled so; libgl4es.so r2-sodium-ebo2-maxlevel-r2-glbool2-mcrenderer keeps 24-bit depth, ships the 1.16.x/Sodium 0.2.0 GL_QUADS static-EBO fast path, forwards GL_TEXTURE_MAX_LEVEL with a safe ES2 fallback, emulates desktop capability queries in glGetBooleanv (normalized 0/1), and brands FPE GL_RENDERER as "Meowcraft GL4ES using ..." (GL_VERSION unchanged); libshaderc.so exports MC 26.4 SPV (68 spv*); libjnidispatch.so is the tools/jna build (JNA 5.15.0 + libffi 3.4.4); libSDL3.so rebuilt for 26.3/26.4 startup/resize (2026-12-15) and EGL rebuild failure recovery (2026-12-16)
+# SBOM revision: v56 (2026-12-24) — 67 bundled so; libgl4es.so r2-sodium-ebo2-maxlevel-r2-glbool2-mcrenderer keeps 24-bit depth, ships the 1.16.x/Sodium 0.2.0 GL_QUADS static-EBO fast path, forwards GL_TEXTURE_MAX_LEVEL with a safe ES2 fallback, emulates desktop capability queries in glGetBooleanv (normalized 0/1), and brands FPE GL_RENDERER as "Meowcraft GL4ES using ..." (GL_VERSION unchanged); libshaderc.so exports MC 26.4 SPV (68 spv*); libjnidispatch.so is the tools/jna build (JNA 5.15.0 + libffi 3.4.4); libSDL3.so rebuilt for 26.3/26.4 startup/resize (2026-12-15) and EGL rebuild failure recovery (2026-12-16); 2026-12-24 security batch: libfreetype.so 2.15.0, liblwjgl_343.so relinked with libffi 3.8.3, libopenal.so OpenSL dynload fix
 
 Digests are of the **repo / recipe outputs** (files in the repo tree).
 When the meowjre HSP is packed, native libs are **stripped**, so the copies
@@ -45,7 +45,7 @@ d48e19af29e3f4f07f9a47ff63442ec79857ac5102c555bb96f0f2e834ddb509  libs/meowjre/l
 5d3ca113ec5455a9672f5d2ccd3e67d8ea86637762eba4006d09766a04807145  libs/meowjrelegacy/libs/arm64-v8a/libc6.so
 5f5404aa0a9908988783139e5cce396ace0ad31d53e5ec7e665f7a3d8e04edb3  libs/meowjrelegacy/libs/arm64-v8a/libdt_socket.so
 921472503b89af09962dbd66dbf47f6c2ddf99d190e99a9a0ba9091b1eb3ea0e  libs/meowjrelegacy/libs/arm64-v8a/libfontmanager.so
-e41fe6b927f3d6605548473a6468000855ab9ad9239ef8d6ad988a3b2e0f1167  libs/meowjrelegacy/libs/arm64-v8a/libfreetype.so
+2bf3b634ff2caf7f43329b10327a76d090f77349d5fe29aa056373cc8c5dc4fd  libs/meowjrelegacy/libs/arm64-v8a/libfreetype.so
 a31d10632741eff901105ac87e7f0ac3fac1d4925804e3d268bd09a7143a78b5  libs/meowjrelegacy/libs/arm64-v8a/libinstrument.so
 9ef3535caaea35466055302832e667d53cf221ceef304d719b8aacffb2ec804a  libs/meowjrelegacy/libs/arm64-v8a/libj2gss.so
 35857970f0fc788c56a3587609212ecd18d57ae353a40c6f286cc6aaa8e4bdb6  libs/meowjrelegacy/libs/arm64-v8a/libjaas_unix.so
@@ -67,11 +67,11 @@ c457e5797eaf97e51ad4a869499af404e1b60909638dca0669bde9d1a577d506  libs/meowjrele
 e179bbd994d77f7a1012453cf1e8269f9381f42572c2c727a9769170e1f1ee0c  libs/meowjrelegacy/libs/arm64-v8a/libzip.so
 342a6a0a353ab66b34fee7600640d4b09e70675051539fce3af42bf2cf345215  entry/src/main/resources/rawfile/meow_jre_legacy.tar.gz [32,333,885 B; 第二套 JRE（Java 8 / legacy）数据 tar（Temurin 8 jdk8u504-b01 + 自编件）；data token 1.8.0_504-b01-r1]
 ## meowlwjgls HAR native (libs/meowlwjgls/libs/arm64-v8a/, 13 so = LWJGL modern single generation 3.4.3 (generation tag right after the base: liblwjgl_343{,_opengl,_stb}.so) + legacy LWJGL2 + SDL3/shaderc/spirv-cross/tinyfd/vma + gl4es + openal + freetype + JNA native)
-e41fe6b927f3d6605548473a6468000855ab9ad9239ef8d6ad988a3b2e0f1167  libs/meowlwjgls/libs/arm64-v8a/libfreetype.so [self-built: tools/freetype, FreeType 2.13.3; .text/.rodata == old ext]
-2a6fcf990b4da92d71dc44e09cdc22d12991bfa9468ac52310015d921ed20161  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_343.so [self-built LWJGL core @3.4.3 + F2 alignment clamp (musl posix_memalign EINVAL for alignment < sizeof(void*)); exports 2207; linked libffi 3.8.0; pre-F2 was 16298280..]
+2bf3b634ff2caf7f43329b10327a76d090f77349d5fe29aa056373cc8c5dc4fd  libs/meowlwjgls/libs/arm64-v8a/libfreetype.so [self-built: tools/freetype, FreeType 2.15.0 (VER-2-15-0); 741,872 B; 220 FT_/FTC_/TT_ exports identical to 2.13.3; 2x clean rebuild + cmp]
+e0e321b2556c29aecd33ffd5534d830feeffaf719f65805289865d738595ed17  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_343.so [self-built LWJGL core @3.4.3 + F2 alignment clamp (musl posix_memalign EINVAL for alignment < sizeof(void*)); exports 2207; linked libffi 3.8.3; 467,152 B; 2x clean rebuild + cmp; previous 2a6fcf99.. (libffi 3.8.0)]
 e1f1413b8be099895b093aa5bcfe171ba96fdd9ae6d347d0a665b20d74d836ce  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_343_opengl.so [self-built: LWJGL opengl @3.4.3; exports 2270]
 8eb4a1b8391b6bd95ba5ccf39126f091ac8de58afe0e3be259183e4bbf59343a  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_343_stb.so [self-built: LWJGL stb @3.4.3; exports 224]
-fececaeea7f785c8f47a9b4f804421b3922524f0c2df87419d21256a680b2d6c  libs/meowlwjgls/libs/arm64-v8a/libopenal.so [self-built: tools/openal, OpenAL Soft 1.24.3, OHAudio default; 33 alc exports incl ALC_SOFT_system_events]
+a404ed8690afa7872404ced0c6b83a8df605e6f402e8e223176bdd20d8866ccf  libs/meowlwjgls/libs/arm64-v8a/libopenal.so [self-built: tools/openal, OpenAL Soft 1.24.3, OHAudio default; 33 alc + 179 al exports incl ALC_SOFT_system_events; 2026-12-24 OpenSL dynload IID fix (loads SL_IID_OH_BUFFERQUEUE); 1,201,920 B; 2x clean rebuild + cmp]
 73ac4aa87eae85c92955552258ac69f2b54df2a21a7f794ff390a9cbffede577  libs/meowlwjgls/libs/arm64-v8a/liblwjgl.so [当前随包件：JNI 形参口径对齐后重编，323,336 B；self-built: tools/lwjgl2（LWJGL2 @2df01dd7 + OHOS port）；JNI_VERSION=19；serves MC 1.6.x–1.12.2；本次会话实测]
 f2b126caa061b91d43ca71c1b01949b458c5d6cd7db8aec40014989398c2e95e  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_tinyfd.so [self-built: tools/lwjgl, LWJGL tinyfd; eagerly loaded by MC >= 26.2; gen-agnostic]
 479a619f99d0f74023a4361c3863976b21ca3dad4c0cac304b0b76cbe7335002  libs/meowlwjgls/libs/arm64-v8a/liblwjgl_vma.so [self-built PRISTINE VMA (recipe tools/lwjgl/build_lwjgl_vma.sh --release; manifest tag `common`); libc++ statically linked, DT_NEEDED=libc.so only; the --diagnostic build (64cba35f..) is NOT shipped]

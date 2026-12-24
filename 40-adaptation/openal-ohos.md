@@ -24,6 +24,7 @@
    - 中性别名 `MeowBufferQueueItf` / `MeowBufferQueueState` / `MeowDataLocator_BufferQueue`，OHOS 映射到 OH buffer queue；
    - OHOS 回调多一个 `size` 参数；创建 player / recorder 时不请求可选接口，随后 `GetInterface` 取缓冲队列；
    - 编译掉 Android 专有的 stream type / recording preset 配置块；`jni.h` 仅在非 OHOS 引入。
+   - **dynload 修正**：原补丁让 `SLES_SYMBOLS(LOAD_SYMBOL)` 用 `#f` 加载宏名 `MEOW_SL_IID_BUFFERQUEUE`（不会展开 ⇒ 找不到符号；OHOS 实际导出 `SL_IID_OH_BUFFERQUEUE`）。现改为独立别名 `MEOW_SL_IID_BUFFERQUEUE_LOAD` + 二级字符串化，`strings` 中加载名已是 `SL_IID_OH_BUFFERQUEUE`；`ALSOFT_DRIVERS=opensl` 回退路径恢复可用。
 2. **OHAudio 后端**（`patch_openal_ohaudio.py` + `tools/openal/ohaudio/{ohaudio.cpp,ohaudio.h}`）：新增 `alc/backends/ohaudio.cpp` 并注册为默认；详见 [`ohaudio-backend.md`](ohaudio-backend.md)。
 3. **导出补全**（`patch_openal_events_export.py`）：1.24.x 的导出受 `-Wl,--version-script=libopenal.version`（`local: *`）与 `ALC_API` 双重控制；上游 `alcEventIsSupportedSOFT` / `alcEventControlSOFT` / `alcEventCallbackSOFT` 两处都缺 ⇒ 默认被裁。补丁补 `ALC_API` 并列进 `libopenal.version`，保证 MC（LWJGL dlsym）可见。
 
@@ -38,7 +39,7 @@ JVM org.lwjgl.openal → System.loadLibrary("openal")
 
 ## 4. 分发与部署
 
-- 源件：`Harmomeow-Craft-Launcher/libs/meowlwjgls/libs/arm64-v8a/libopenal.so`；`natives.manifest` 记 `common` 项，sha256 `fececaee…`。
+- 源件：`Harmomeow-Craft-Launcher/libs/meowlwjgls/libs/arm64-v8a/libopenal.so`；`natives.manifest` 记 `common` 项，sha256 `a404ed86…`。
 - `meowlwjgls` 是 HAR：编译期把 13 个组件 native **并入 `meowjre` 与 `meowjrelegacy` 两个 HSP**；换件后须重做两个 HSP 与 entry HAP：`devecocli build --modules entry meowjre meowjrelegacy`，再按部署规范安装。
 - 装包后 HSP 内件会被 hvigor 再次 `--strip-all`，其哈希与源件不同属预期；用同款 strip 复现比对或 `tools/lwjgl/install_natives.sh --verify` 核对。
 
@@ -51,7 +52,7 @@ sh Harmomeow-Craft-Launcher/tools/openal/rebuild_for_meowcraft.sh 1.24.3   # 默
 sh Harmomeow-Craft-Launcher/tools/openal/build_openal_meow.sh --src <源码树> --sdk-native <SDK>/native --out <目录>
 ```
 
-- 当前产物：`fececaeea7f785c8f47a9b4f804421b3922524f0c2df87419d21256a680b2d6c`（strip 后，1,214,824 B；33 个 `alc*` + 146 个 `al*` 导出，含三个 `alcEvent*SOFT`）；`DT_NEEDED` = `libohaudio.so` / `libhilog_ndk.z.so` / `libc++_shared.so` / `libc.so`（`libOpenSLES.so` 由 OpenSL 后端运行时加载，不在 NEEDED）。与 [`assets-digests.txt`](../30-supply-chain/assets-digests.txt) 一致。
+- 当前产物：`a404ed8690afa7872404ced0c6b83a8df605e6f402e8e223176bdd20d8866ccf`（strip 后，1,201,920 B；33 个 `alc*` + 179 个 `al*` 导出，含三个 `alcEvent*SOFT`）；`DT_NEEDED` = `libohaudio.so` / `libhilog_ndk.z.so` / `libc++_shared.so` / `libc.so`（`libOpenSLES.so` 由 OpenSL 后端运行时加载，不在 NEEDED）。与 [`assets-digests.txt`](../30-supply-chain/assets-digests.txt) 一致。
 - 构建开关：`ALSOFT_BACKEND_OPENSL=ON`、`ALSOFT_BACKEND_OHAUDIO=ON`，其余后端全关；`-DHAVE_GCC_PROTECTED_VISIBILITY=0 -DHAVE_GCC_DEFAULT_VISIBILITY=1`（OHOS 交叉编译下 CMake visibility 探测会误判 ⇒ 否则零导出）；`-DALSOFT_UPDATE_BUILD_VERSION=OFF`（worktree 的 git 版本见证步骤在 `.git` 文件形态下报错）。
 - 同 tag + 同 SDK / 工具链 + 同构建路径下逐字节可复现（构建脚本内置导出断言）。
 

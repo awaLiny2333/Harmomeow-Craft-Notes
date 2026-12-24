@@ -9,9 +9,9 @@
 | 主题 | 文档 | 当前要点 |
 |---|---|---|
 | oshi CPU 信息 | [`oshi-cpu-info.md`](oshi-cpu-info.md) | F3 CPU `<unknown>` → `20x KirinX90`；rawfile `oshi-overrides/` 11 个自编 jar + `manifest.txt`；覆盖 MC 1.15.x–1.16.x（legacy oshi 1.1）、1.17–26.3（`oshi-core` 5.7.4–6.9.0）、26.4（OSHI 7.7.2 FFM `oshi-common`） |
-| OpenAL Soft 自编 | [`openal-ohos.md`](openal-ohos.md) | `libopenal.so` = OpenAL Soft 1.24.3 + OHOS 移植 + 自研 OHAudio 默认后端；导出 `ALC_SOFT_system_events` |
+| OpenAL Soft 自编 | [`openal-ohos.md`](openal-ohos.md) | `libopenal.so` = OpenAL Soft 1.24.3 + OHOS 移植 + 自研 OHAudio 默认后端；导出 `ALC_SOFT_system_events`；OpenSL 回退 dynload IID 符号已修 |
 | OHAudio 后端 | [`ohaudio-backend.md`](ohaudio-backend.md) | 默认后端；FAST 开（48kHz / S16 / 10ms 回调 / 20ms 缓冲）；系统路由延迟 ≈25ms 为应用层天花板 |
-| FreeType 自编 | [`freetype-ohos.md`](freetype-ohos.md) | `libfreetype.so` = 原版 FreeType 2.13.3（无源码改动，zlib only） |
+| FreeType 自编 | [`freetype-ohos.md`](freetype-ohos.md) | `libfreetype.so` = 原版 FreeType 2.15.0（无源码改动，zlib only；安全升级） |
 | JNA native 随包 | [`jna-ohos.md`](jna-ohos.md) | `libjnidispatch.so` = JNA 5.15.0 native（ABI 7.0.2，`tools/jna/`）；MC 26.4 启动期硬加载 |
 
 以上 5 篇的**原决策 / 取证记录**（含历史版本、失败尝试与实验过程）已归档至 [`../90-archive/analysis/adaptation/`](../90-archive/analysis/adaptation/)；本目录只保留当前事实。已退役的 `launcher.jar` 自编重建归档于 [`launcher-rebuild.md`](../90-archive/analysis/project/launcher-rebuild.md)。

@@ -28,7 +28,7 @@
 | `libmeowglguard.so` | `libs/meowcraftlib/src/main/cpp/meowcraftbridge/meowglguard.c`（+ `meowglquads.h`） | GL guard：作 LWJGL 的 OpenGL 库，透传 `libGLv4` + 贴图上传同步 + `GL_QUADS` 兼容；见 [`glthread-GL-guard-方案.md`](../20-design/perf/glthread-GL-guard-方案.md) |
 | `libmeowvulkan.so` | `libs/meowcraftlib/src/main/cpp/meowcraftbridge/meowvulkan.c` | Vulkan loader shim（MC ≥26.2 Vulkan 档）；见 [`后端-机制.md`](../20-design/render/vulkan/后端-机制.md) |
 | `lwjgl-3.4.3.jar` | `tools/lwjgl/build_lwjgl_jar.sh` + `pack_extras.py` | 官方 LWJGL 8 模块（Maven，`.sha1` 校验）+ 自研净室 overlay（含 `deltas/overlay-3.4.3` 的 5 个 3.4.x 兼容 shim）→ 现代单代，服务 1.13–26.x |
-| `liblwjgl_343{,_opengl,_stb}.so` | `tools/lwjgl/build_lwjgl_natives.sh` + `install_natives.sh` | `ref/lwjgl3` @3.4.3 交叉编译；core 链 libffi 3.8.0 + F2 `__aligned_alloc` 对齐 clamp；世代号紧跟基名 |
+| `liblwjgl_343{,_opengl,_stb}.so` | `tools/lwjgl/build_lwjgl_natives.sh` + `install_natives.sh` | `ref/lwjgl3` @3.4.3 交叉编译；core 链 libffi 3.8.3 + F2 `__aligned_alloc` 对齐 clamp；世代号紧跟基名 |
 | `liblwjgl_vma.so` | `tools/lwjgl/build_lwjgl_vma.sh` | VMA 自编（release 纯净件；`--diagnostic` 不随包）；tag `common` |
 | `liblwjgl.so` | `tools/lwjgl2/`（`generate_sources.sh` + `build_lwjgl2_meow.sh`） | legacy LWJGL2 native 净室重编（JNI_VERSION=19，一份服务 1.6.x–1.12.2；GL→gl4es） |
 | `liblwjgl_tinyfd.so` | `tools/lwjgl/build_lwjgl_natives.sh` | LWJGL tinyfd（gen-agnostic，tag `common`；MC 26.x eager load） |
@@ -36,9 +36,9 @@
 | `libSDL3.so` | `tools/sdl/`（`build_sdl_meow.sh` + `patch_sdl_ohos.py`） | SDL fork `release-3.4.22` + 自研 `ohos` 视频 / 鼠标驱动 + Vulkan WSI；服务 ≥26.3 |
 | `libshaderc.so` / `libspirv-cross.so` | `tools/shaderc/` | shaderc @`2c8cae7` + SPIRV-Cross @`6c09849` 等自编；`libshaderc` 导出全部 68 个 SPIRV-Tools C API `spv*`（26.4 SPV 校验） |
 | `libjnidispatch.so` | `tools/jna/` | JNA 5.15.0 native（ABI 7.0.2）+ 自带 libffi 3.4.4；仅链 `libc.so`；MC 26.4 启动期加载 |
-| `libffi.a` | `tools/lwjgl/build_libffi.sh` | 上游 libffi 3.8.0 OHOS 交叉编译（LWJGL ≥3.4 core 依赖） |
+| `libffi.a` | `tools/lwjgl/build_libffi.sh` | 上游 libffi 3.8.3 OHOS 交叉编译（LWJGL ≥3.4 core 依赖） |
 | `libopenal.so` | `tools/openal/`（`patch_openal_ohos.py` + `patch_openal_ohaudio.py` + `patch_openal_events_export.py`） | OpenAL Soft 1.24.3 + OHOS 移植 + 自研 OHAudio 默认后端 + `ALC_SOFT_system_events` 导出 |
-| `libfreetype.so` | `tools/freetype/` | 原版 FreeType 2.13.3（无源码改动，zlib only） |
+| `libfreetype.so` | `tools/freetype/` | 原版 FreeType 2.15.0（无源码改动，zlib only；安全升级） |
 | `oshi-overrides ×11` | `tools/oshi/`（`patch_oshi.py` / `patch_oshi_legacy.py` + `build_oshi_*` + `pack_overlay_jar.py`） | 现代 9 个 `oshi-core` + OSHI 7.7.2 FFM `oshi-common` + legacy 1.1；CPU 拓扑合成补丁 |
 | `meow_jre.tar.gz`（JRE 数据） | `tools/jre26/`（`linux_slim_jre.sh` + `linux_build_zipfs_patch.sh` + `pack_jre_data.py`） | 官方 OpenJDK 26.0.2.1 数据经 jlink 瘦身（43 模块）+ `jdk.zipfs` best-effort-chmod 补丁类；确定性打包 |
 | `meow_jre_legacy.tar.gz`（legacy 数据） | `tools/jre8/` | Temurin 8 数据 + 自编 `libjvm` / `libc6` / `libjli` + 随包 `libfreetype`；固定配方打包 |
@@ -73,11 +73,11 @@
 | 产物 | 工具入口 | 关键步骤 | 输入（上游 / 来源） |
 |---|---|---|---|
 | `lwjgl-3.4.3.jar` | `tools/lwjgl/build_lwjgl_jar.sh` + `pack_extras.py` | 官方 8 模块下载（`.sha1`）→ 编自研净室 overlay → merge（overlay 覆盖）→ 去 META-INF/cacio → 确定性 pack → 组进 extras tar | 上游 LWJGL 3.4.3（BSD-3） |
-| `liblwjgl_343{,_opengl,_stb}.so` | `tools/lwjgl/build_lwjgl_natives.sh` + `install_natives.sh`（F2 见 `build_lwjgl_core_aligned_alloc_fix.sh`） | `git archive ref/lwjgl3@3.4.3` → OHOS clang 交叉编译 core/opengl/stb（`--version-script`；core 链 libffi.a + F2 clamp）→ strip + 去元数据段 → 断言导出 / NEEDED → 命名锁步落位 | 上游 LWJGL 3.4.3；libffi 3.8.0；OHOS clang/sysroot |
+| `liblwjgl_343{,_opengl,_stb}.so` | `tools/lwjgl/build_lwjgl_natives.sh` + `install_natives.sh`（F2 见 `build_lwjgl_core_aligned_alloc_fix.sh`） | `git archive ref/lwjgl3@3.4.3` → OHOS clang 交叉编译 core/opengl/stb（`--version-script`；core 链 libffi.a + F2 clamp）→ strip + 去元数据段 → 断言导出 / NEEDED → 命名锁步落位 | 上游 LWJGL 3.4.3；libffi 3.8.3；OHOS clang/sysroot |
 | `liblwjgl_vma.so` | `tools/lwjgl/build_lwjgl_vma.sh`（默认 `--release`） | `ref/lwjgl3@3.4.3` 的 VMA 模块交叉编（libc++_static 静态链入）→ strip → 断言 → `install_natives.sh` 落位（tag `common`） | 上游 LWJGL 3.4.3 VMA；libc++_static（NDK） |
-| `libffi.a` | `tools/lwjgl/build_libffi.sh` | 上游源码 → `ffi.h`（sed 占位符）+ 手写 `fficonfig.h` + 手工 TU 直编 → `llvm-ar` → 断言 11 入口 | libffi 3.8.0（MIT） |
+| `libffi.a` | `tools/lwjgl/build_libffi.sh` | 上游源码 → `ffi.h`（sed 占位符）+ 手写 `fficonfig.h` + 手工 TU 直编 → `llvm-ar` → 断言 11 入口 | libffi 3.8.3（MIT） |
 | `libopenal.so` | `tools/openal/rebuild_for_meowcraft.sh` / `build_openal_meow.sh` | 上游源码 + OpenSL 移植 + OHAudio 后端 + 事件导出 → 交叉编 → strip → 断言导出 / `libohaudio.so` 链接 | OpenAL Soft 1.24.3（LGPL-2.0-or-later）；OHOS OHAudio C API |
-| `libfreetype.so` | `tools/freetype/rebuild_for_meowcraft.sh` / `build_freetype_meow.sh` | 上游源码 → OHOS clang/CMake（zlib only）→ strip + 去 OHOS 元数据段 → 断言导出 ≥200 | FreeType 2.13.3（FTL / GPLv2） |
+| `libfreetype.so` | `tools/freetype/rebuild_for_meowcraft.sh` / `build_freetype_meow.sh` | 上游源码 → OHOS clang/CMake（zlib only）→ strip + 去 OHOS 元数据段 → 断言导出 ≥200 | FreeType 2.15.0（FTL / GPLv2） |
 | `liblwjgl.so`（legacy） | `tools/lwjgl2/generate_sources.sh` + `build_lwjgl2_meow.sh` | JDK 注解处理器复刻上游 Ant `generate-all` → `javac -h` → 平台层（extgl→gl4es、EGL+OHNativeWindow、输入环、光标）OHOS clang 直编 → 断言导出 / NEEDED | LWJGL 2.9.3（`ref/lwjgl` @ `2df01dd7`，BSD-3） |
 | `liblwjgl_tinyfd.so` | `tools/lwjgl/build_lwjgl_natives.sh`（gen-agnostic 段） | LWJGL `tinyfiledialogs.c` + 生成 JNI → OHOS 交叉编（无后缀，tag `common`） | LWJGL 3.4.3 内置 tinyfiledialogs（Zlib） |
 | `libgl4es.so` | `tools/gl4es/rebuild_for_meowcraft.sh --delta deltas/glcore` | 上游 v1.1.7 + 自有 delta（GL3 core 后端、depth24、QUADS/EBO、MAX_LEVEL、glbool、FPE 品牌化等）→ OHOS 交叉编 → strip | ptitSeb/gl4es v1.1.7（MIT） |
@@ -100,10 +100,10 @@
 | gl4es | ptitSeb/gl4es | MIT | `ref/gl4es`（v1.1.7） | OHOS 交叉编 + 自有 delta（GL3 core / depth24 / QUADS / MAX_LEVEL / glbool / 品牌化） |
 | SDL3 | libsdl-org/SDL | Zlib | `ref/SDL` worktree `ref/SDL-3.4.22`（tag `release-3.4.22`） | 自研 `ohos` 视频 / 鼠标 / Vulkan WSI 驱动 + 补丁 |
 | shaderc / SPIRV-Cross | google/shaderc、KhronosGroup/* | Apache-2.0 | `ref/{shaderc,glslang,SPIRV-Tools,SPIRV-Headers,spirv-cross}`（按官方 natives 钉修订） | OHOS 交叉编 + 强制导出 SPIRV-Tools C API 全量 |
-| libffi | libffi 项目 | MIT | `stuffs/research/libffi/libffi-3.8.0`（release tarball） | OHOS 交叉编为 LWJGL core 静态库 |
+| libffi | libffi 项目 | MIT | `stuffs/research/libffi/libffi-3.8.3`（release tarball） | OHOS 交叉编为 LWJGL core 静态库 |
 | ASM（随包 9.9.1 ×5） | OW2 ASM | BSD-3-Clause | Maven Central `org.ow2.asm:{asm,asm-analysis,asm-commons,asm-tree,asm-util}:9.9.1` | 原样随包（extras tar `asm9/` 子目录）；启动期供 `needsAsmOverride` 覆盖旧 ASM |
 | OpenAL Soft | kcat/openal-soft | LGPL-2.0-or-later | `ref/openal-soft`（tag `1.24.3`） | OHOS 移植 + OHAudio 后端 + 导出 `ALC_SOFT_system_events` |
-| FreeType | FreeType 项目 | FTL（双许可 FTL/GPLv2） | `ref/freetype`（`VER-2-13-3`） | OHOS 交叉编（zlib only），无源码改动 |
+| FreeType | FreeType 项目 | FTL（双许可 FTL/GPLv2） | `ref/freetype`（`VER-2-15-0`） | OHOS 交叉编（zlib only），无源码改动 |
 | oshi | oshi/oshi | MIT | `ref/oshi`（现代各版本 + 7.7.2 tag）+ legacy 1.1（commit `4047d5be65`） | CPU 拓扑合成补丁 ×11 |
 | OpenJDK（现代 JRE） | OpenJDK（jdk.java.net 官方件 + `openjdk/jdk26u` 源码） | GPL-2.0-only WITH Classpath-exception-2.0 | 官方 26.0.2.1 tar + 源码 `jdk-26.0.2.1-ga` | 26 lib 原地改 `.dynstr` + 自编 `libc6` / `libjli` / `libjvm` + `jdk.zipfs` 数据补丁类；`tools/jre26/` |
 | Temurin 8（legacy JRE） | Eclipse Adoptium | GPLv2 + Classpath Exception | 官方 `jdk8u504-b01` linux/aarch64 tar（sha256 `57b7ed8a…`） | 数据件收编 + 自编 musl `libjvm`（`ref/jdk8u`）+ `libc6` / `libjli`；`tools/jre8/` |

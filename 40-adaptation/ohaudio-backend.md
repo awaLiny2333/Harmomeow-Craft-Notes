@@ -52,7 +52,7 @@ JVM org.lwjgl.openal → System.loadLibrary("openal")
 sh Harmomeow-Craft-Launcher/tools/openal/rebuild_for_meowcraft.sh 1.24.3   # 自动做 OpenSL 移植 + OHAudio 后端 + 事件导出 + 构建
 ```
 
-- 产物：`fececaeea7f785c8f47a9b4f804421b3922524f0c2df87419d21256a680b2d6c`（1,214,824 B）；`DT_NEEDED` 含 `libohaudio.so`；导出 33 `alc*` + 146 `al*`（含 `ALC_SOFT_system_events`）。
+- 产物：`a404ed8690afa7872404ced0c6b83a8df605e6f402e8e223176bdd20d8866ccf`（1,201,920 B）；`DT_NEEDED` 含 `libohaudio.so`；导出 33 `alc*` + 179 `al*`（含 `ALC_SOFT_system_events`）。
 - 后端在跑的证据：`config_backends.h` 的 `HAVE_OHAUDIO` + `BackendList` 顺序 + `libohaudio.so` 链接；运行期看 hilog `MeowOHAudio` 探针与默认音频正常。
 
 ## 6. 版本与导出约束
