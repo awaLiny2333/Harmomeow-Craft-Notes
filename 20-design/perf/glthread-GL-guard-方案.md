@@ -51,7 +51,7 @@
 
 ### 2.3 `MEOW_GL_QUADS` 与 smart preflush 的 draw 追踪
 
-- **legacy GLv4 的 `GL_QUADS` 兼容**：把安全范围内的 `glDrawArrays(GL_QUADS)` / `glMultiDrawArrays(GL_QUADS)` / `glMultiDrawArraysIndirect(GL_QUADS)` 转为按 Mesa Zink 激发顶点约定的 `GL_TRIANGLES` 索引绘制（静态 GPU EBO + 脏跟踪）；仅对 **ARM64 OHOS + 1.15.x/1.16.x + `openglv4` + `compat`** 自动注入 `MEOW_GL_QUADS=1`；用户可 `MEOW_GL_QUADS=0` 关闭（只识别布尔 `1`；`1.16`/`1.16.5` 不识别，guard 打 WARN 按关闭）。1.15 上 `=0` 会同时退回每上传一次 flush（~10 FPS）且 raw QUADS 错绘回来，不是调优项。机制见 [`1.16.5-QUADS与Sodium-修复.md`](../render/gl-common/1.16.5-QUADS与Sodium-修复.md)、配方见主仓 `tools/glv4/QUADS_1_16.zh.md`。
+- **legacy GLv4 的 `GL_QUADS` 兼容**：把安全范围内的 `glDrawArrays(GL_QUADS)` / `glMultiDrawArrays(GL_QUADS)` / `glMultiDrawArraysIndirect(GL_QUADS)` 转为按 Mesa Zink 激发顶点约定的 `GL_TRIANGLES` 索引绘制（静态 GPU EBO + 脏跟踪）；仅对 **ARM64 OHOS + 1.15.x/1.16.x + `openglv4` + `compat`** 自动注入 `MEOW_GL_QUADS=1`；用户可 `MEOW_GL_QUADS=0` 关闭（只识别布尔 `1`；`1.16`/`1.16.5` 不识别，guard 打 WARN 按关闭）。1.15 上 `=0` 会同时退回每上传一次 flush（~10 FPS）且 raw QUADS 错绘回来，不是调优项。机制见 [`1.16.5-QUADS与Sodium-修复.md`](../render/gl-common/1.16.5-QUADS与Sodium-修复.md)、配方见主仓 `tools/glv4/quads-test/README.md`。
 - **smart preflush 的 draw 追踪**：`quads_draw` / `quads_multi_draw_arrays` / `quads_multi_draw_arrays_indirect` 置 `quads_draw_dirty`；另对 `glBegin/glEnd`、`glCallList(s)`、`glDrawElements*`、`glDrawRangeElements*`、`glDrawArraysInstanced`、`glDrawElementsInstanced`、`glDrawArraysIndirect`、`glDrawElementsIndirect`、`glMultiDrawElements*` 做"仅置 dirty + 透传"包装。极端 `glRect/glEval/glDrawPixels` 未跟踪（fallback：每实例 GL4ES / `GALLIUM_THREAD=0` / `ZINK_DEBUG=norp`）。
 - guard resolver 先 `quads_wrap` 再判 unwrapped 日志；已包装入口不误报。
 
