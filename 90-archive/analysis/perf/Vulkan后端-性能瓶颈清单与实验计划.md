@@ -2,6 +2,8 @@
 
 > 已归档（2026-12-24；分析/历史记录，非当前事实。当前事实见 [性能现状与调优.md](../../../20-design/perf/性能现状与调优-总览.md) 与 [已知限制与待解.md](../../../00-current/已知限制与待解.md) §D/§H。）
 
+> **现行权限口径**：本文中“全部由用户在 UI/导出日志上完成，agent 不抓日志不点 UI”等为成文时口径；现行规则见 [`工程与规范.md`](../../../00-current/工程与规范.md) §三——**拥有者明确同意实机/真机 UI 测试后，agent 可操控设备测试（点 UI、抓日志、设备侧核对等）**。
+
 > 定位：回答「MC 26.2 原生 Vulkan 后端世界档 **21–24 FPS**（GL 档 60–70）差距在哪、下一步打哪」。
 > 方法：全链路**五路并行只读审计**（shim 热路径 / 窗口与 WSI / 启动参数 / 既有结论 / LWJGL-VMA-native），主会话抽查定性。
 > 证据原文（临时件，工作区根相对）：`stuffs/research/vulkan/perf/PA-shim-hotpath.md`、`stuffs/research/vulkan/perf/PB-wsi-present.md`、
