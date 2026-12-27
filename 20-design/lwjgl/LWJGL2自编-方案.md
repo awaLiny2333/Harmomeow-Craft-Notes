@@ -56,6 +56,7 @@
 | 事件泵 | `LinuxDisplay.processEvents`：事件先 `mouse.filterEvent`/`keyboard.filterEvent` 再 display switch；`close_requested` 只由 `ClientMessage`(format 32, data0==delete_atom) 置位 |
 | 焦点 | `isActive() = focused \|\| isLegacyFullscreen()`；`focused` 只在 FocusIn 置 true（`checkInput` 对 `parent==null` 早退）⇒ **窗口每次重建后必须补发 FocusIn**（含全屏 destroy+create） |
 | 全屏 | 尺寸来自 `createWindow` 的 `mode.getWidth()`；全屏时 resize 通知被抑制（`Display.java:652`）；`initial_mode` 是 `final`（冻结） |
+| 启动尺寸 | **首帧有效真实客户区也必须发 `ConfigureNotify`**（2026-12-27 修）：MC 启动按 `options.txt` `overrideWidth/Height`（如 640×332）或默认尺寸设 Display，若 native 只 latch 不发事件，Display 停在旧尺寸，画面只占窗口左下角，直到用户 resize。`nNextEvent` 对首次真实尺寸发事件（`nPending` 同步计数）⇒ MC 首 tick `Display.wasResized() → resize(w,h)` 铺满；与 SDL3 26.3+ 初始 `SDL_EVENT_WINDOW_RESIZED` 同思路；不改 `options.txt`、不弹提醒。 |
 | 指针抓取 | `updatePointerGrab()` 全屏也 grab；隐藏光标只在 `shouldGrab()`（`Mouse.isGrabbed`）⇒ 指针锁/隐藏只跟 `Mouse.isGrabbed()`，不跟全屏；`nGrabPointer`/`nUngrabPointer` 不写 `grabbing`（每帧镜像唯一拥有） |
 | 上下文销毁 | `releaseContext()` 清 caps 后 `destroy()` 会 `glGetError()` ⇒ native `nIsCurrent` 必须随之变 false（`nReleaseCurrentContext` 清） |
 | 尺寸镜像 | 共享块的 `width/height` 归桥所有；native 不写（仅 `≤0` 的初始补齐除外）；写了会触发桥重建 surface → 闪 |
@@ -79,6 +80,7 @@
 ## 5. 已知边界
 
 - **全屏期间显示器尺寸变化不跟随**：`initial_mode` 是 `final`，且 MC 自己的 fullscreen 标志跳过 `Display.wasResized()` 的 resize 检查；与 LWJGL3/SDL 路径不同（后者可跟随）。详见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 20 条 caveat ②。多显示器仅 A 档（按窗口所在显示器取尺寸）；`win.on('displayIdChange')` 实时镜像（B 档）与 JNI 自愈 `current_mode`（C 档）未做。
+- **启动尺寸已修（2026-12-27）**：原「首次 surface 尺寸只 latch、不发 ConfigureNotify」会让 legacy 在 `options.txt` override 与窗口不一致时只画左下角；现首帧即发（见 §3 启动尺寸）；1.12.2-OptiFine / 1.7.10 实机全窗口；legacy 全屏往返/多显示器未复测。
 - **AWT**：`LinuxSysImplementation` 静态块含 `Toolkit.getDefaultToolkit()`（无 X11 下风险）与 `System.loadLibrary("jawt")`（try/catch 吞）；对策 = `-Djava.awt.headless=true` 或 overlay 影子类替换 `org.lwjgl.LinuxSysImplementation`。当前支持版本不走 AWT 错误路径。
 - **1.7.10 主菜单**偶发局部一帧闪（当前接受的已知边界）。
 - **共享上下文兜底**：`MEOW_ALLOW_SHARED_CTX=0/false` 或 per-context hook 非 `PRESENT` 时拒绝共享上下文 ⇒ FML 1.7.10 在 `SplashProgress.java:199` 致命（详见 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) C11）。
