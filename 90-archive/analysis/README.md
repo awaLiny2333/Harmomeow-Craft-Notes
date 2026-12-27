@@ -61,6 +61,7 @@
 | [`render/MC26.x渲染栈-差异分析.md`](render/MC26.x渲染栈-差异分析.md) | 26.x 渲染栈差异（相对 ≤1.21；glthread 崩溃的候选放大器） |
 | [`render/GL4ES-26.2-glthread-根因与提案.md`](render/GL4ES-26.2-glthread-根因与提案.md) | GL4ES 在 26.2 的 glthread 启动期 SIGSEGV：用户实机（关 glthread 可玩）、GL guard 边界、Mesa 根因与四条提案 |
 | [`render/SDL3适配-复盘.md`](render/SDL3适配-复盘.md) | 26.3(SDL) 适配全过程复盘 + 与 GLFW 那次对照 |
+| [`render/26.4.1-Vulkan-Iris光影包-实测.md`](render/26.4.1-Vulkan-Iris光影包-实测.md) | 26.4.1 Vulkan + Iris 光影包实测（默认设置：BSL/MakeUp 渲染；Complementary 被禁用；Bliss 崩溃） |
 | [`render/Vulkan后端-取证存档.md`](render/Vulkan后端-取证存档.md) | Vulkan 后端取证存档（设备事实 · 方法 · 读数） |
 | [`render/Vulkan后端-实现与原理.md`](render/Vulkan后端-实现与原理.md) | MC 原生 Vulkan 后端在本机跑通的原理 |
 | [`render/Vulkan后端-跟进与结案.md`](render/Vulkan后端-跟进与结案.md) | MC 26.2+ Vulkan 图形后端跟进（可复现取证 + 结论） |
@@ -144,6 +145,7 @@
 | [`project/notes重构-方案.md`](project/notes重构-方案.md) | notes 重构方案（临时方案档） |
 | [`project/技术路线总纲-早期快照.md`](project/技术路线总纲-早期快照.md) | 技术路线总纲 |
 | [`project/架构决策与踩坑-历史章节.md`](project/架构决策与踩坑-历史章节.md) | 架构决策与踩坑 —— 历史章节（Step0 / 独立窗口 / JRE 内嵌 / glthread 负项） |
+| [`project/高频UI测试工具-实测与复盘.md`](project/高频UI测试工具-实测与复盘.md) | 高频 UI 测试工具实测与复盘（`gameview.py` 直连 hdc） |
 | [`project/清理杂项-2026-09-07.md`](project/清理杂项-2026-09-07.md) | 清理杂项记录（2026-09-07 晚） |
 | [`project/自研收编-总览与交接.md`](project/自研收编-总览与交接.md) | 收编自研路线与交接（2026-09-10，2026-09-11 更新） |
 
