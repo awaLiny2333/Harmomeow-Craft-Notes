@@ -23,8 +23,8 @@
 |---|---|---|
 | ArkTS 全量 | `entry/`、`libs/meowcraftlib/Index.ets`、`libs/meowlwjgls/Index.ets` | 入口 / 游戏窗 / 启动器 UI / 状态 / 扫描器 / 输入转发 / IME |
 | `libmeowassets.so` | `entry/src/main/cpp/meowassets/{napi_init.cpp,jre_launcher.cpp}`（hvigor） | 仅 `installJre` / `extractRawTar` |
-| `libmeowjrebridge.so` | `libs/meowcraftlib/src/main/cpp/meowjrebridge/meowjrebridge.cpp`（+ `meowqos.c`） | NAPI：`launchJvm`、surface、`meowSend*`、光标锁、mouse/touch/key filter、输入 tick |
-| `libmeowcraftbridge.so` | `libs/meowcraftlib/src/main/cpp/meowcraftbridge/{egl_gl.c,input_bridge.c,meowcraftbridge_environ.c,meowpasteboard.c,meowqos.c,meowbt.c}` | GLFW / GL 桥本体（ring+pump / EGL / 窗口 / resize / 关窗 / grab；净室自研） |
+| `libmeowjrebridge.so` | `libs/meowcraftlib/src/main/cpp/meowjrebridge/meowjrebridge.cpp` | NAPI：`launchJvm`、surface、`meowSend*`、光标锁、mouse/touch/key filter、输入 tick |
+| `libmeowcraftbridge.so` | `libs/meowcraftlib/src/main/cpp/meowcraftbridge/{egl_gl.c,input_bridge.c,meowcraftbridge_environ.c,meowpasteboard.c,meowbt.c}` | GLFW / GL 桥本体（ring+pump / EGL / 窗口 / resize / 关窗 / grab；净室自研） |
 | `libmeowglguard.so` | `libs/meowcraftlib/src/main/cpp/meowcraftbridge/meowglguard.c`（+ `meowglquads.h`） | GL guard：作 LWJGL 的 OpenGL 库，透传 `libGLv4` + 贴图上传同步 + `GL_QUADS` 兼容；见 [`glthread-GL-guard-方案.md`](../20-design/perf/glthread-GL-guard-方案.md) |
 | `libmeowvulkan.so` | `libs/meowcraftlib/src/main/cpp/meowcraftbridge/meowvulkan.c` | Vulkan loader shim（MC ≥26.2 Vulkan 档）；见 [`后端-机制.md`](../20-design/render/vulkan/后端-机制.md) |
 | `lwjgl-3.4.3.jar` | `tools/lwjgl/build_lwjgl_jar.sh` + `pack_extras.py` | 官方 LWJGL 8 模块（Maven，`.sha1` 校验）+ 自研净室 overlay（含 `deltas/overlay-3.4.3` 的 5 个 3.4.x 兼容 shim）→ 现代单代，服务 1.13–26.x |
@@ -151,9 +151,9 @@
 | `org.ow2.asm:asm-commons` | 9.9.1 | `https://repo1.maven.org/maven2/org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar` | `ab35de4c537184a09339069f1a3b3aacf2289149` | `c2319e014ce7199f2b7f7d56d6bb991863168c3f4b6cd6c9f542a4937ef7ef88` | 75,010 B | extras tar `asm9/` | 是 |
 | `org.ow2.asm:asm-tree` | 9.9.1 | `https://repo1.maven.org/maven2/org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar` | `b6b1b3366296163b4b1f540731aad0a2baa484d8` | `0f3555096b720b820bbacab0b515589bee0200bee099bda14c561738ae837ba1` | 51,963 B | extras tar `asm9/` | 是 |
 | `org.ow2.asm:asm-util` | 9.9.1 | `https://repo1.maven.org/maven2/org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar` | `e51f5b0ae0b0c1960687ae970a2a3434d39d8abb` | `c5ebbbeaf68126af094b42fa4800f59bc4413abd02d95b9aefad722cd257e207` | 94,643 B | extras tar `asm9/` | 是 |
-| `lwjgl-3.4.3.jar` | 3.4.3 | Maven Central `org.lwjgl:*:3.4.3`（官方 8 模块，`.sha1` 校验） | 按模块 `.sha1` | `970dbec847d2736d55a1a8a60ef8690592e0722d0da31fb5ab59845c2d7db606` | 12,953,332 B | extras tar 根 / `lwjgl-3.4.3.jar` | 是（官方模块 + 自研 overlay） |
+| `lwjgl-3.4.3.jar` | 3.4.3 | Maven Central `org.lwjgl:*:3.4.3`（官方 8 模块，`.sha1` 校验） | 按模块 `.sha1` | `5bbec20f64485de562b0d85d67a25f2b3abf324d0f04191b40d2a51ad840cc13` | 12,952,651 B | extras tar 根 / `lwjgl-3.4.3.jar` | 是（官方模块 + 自研 overlay） |
 
-**当前随包 extras tar**：`entry/src/main/resources/rawfile/meowcraft_extras.tar.gz` —— **6 members** / **12,403,320 B** / sha256 `7c8aa39203ed3bf2c81165a8ac6e2a76195468bcd8a11e1b1267fa9ce60dad07`；`EXTRAS_VERSION` = `20261001-drop-meow-launcher`；成员 = `lwjgl-3.4.3.jar` + `asm9/{asm,asm-analysis,asm-commons,asm-tree,asm-util}-9.9.1.jar`。组包器确定性（gzip mtime=0 / tar mtime=0 / 成员排序）。
+**当前随包 extras tar**：`entry/src/main/resources/rawfile/meowcraft_extras.tar.gz` —— **6 members** / **12,402,534 B** / sha256 `00c16356cb2ad4ecd0b7867931c123fd2de9e7d3946a50b863b9bea25102b571`；`EXTRAS_VERSION` = `20261228-overlay-cleanup`；成员 = `lwjgl-3.4.3.jar` + `asm9/{asm,asm-analysis,asm-commons,asm-tree,asm-util}-9.9.1.jar`。组包器确定性（gzip mtime=0 / tar mtime=0 / 成员排序）。
 - 校验：`tar -tzf` 计成员数 6；逐成员 `tar -xOf ./<member> | sha256sum` 与 `assets-digests.txt` 一致。
 - ASM 许可：BSD-3-Clause（版权行 INRIA / France Telecom）；许可全文 `Harmomeow-Craft-Launcher/entry/src/main/resources/rawfile/licenses/ASM-BSD-3-Clause.txt`，再分发义务登记于 `Harmomeow-Craft-Launcher/THIRD-PARTY-NOTICES.md` §1。
 

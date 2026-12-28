@@ -9,10 +9,10 @@
 | 项 | 现行值 |
 |---|---|
 | 世代 | 仅 `3.4.3`（服务 1.13–26.x） |
-| jar | `lwjgl-3.4.3.jar` 单 jar（Maven release + 净室 overlay；6185 classes，12,953,332 B；布告哈希见 [`assets-digests.txt`](../../30-supply-chain/assets-digests.txt)） |
+| jar | `lwjgl-3.4.3.jar` 单 jar（Maven release + 净室 overlay；6185 classes，12,952,651 B；布告哈希见 [`assets-digests.txt`](../../30-supply-chain/assets-digests.txt)） |
 | 世代表 | `LWJGL_GEN_TABLE` 单行（就近归并，不按版本硬失败） |
 | jar 表 | `LWJGL_GEN_JARS` 单 jar；`EXPECTED_EXTRA_JARS` 白名单 |
-| 令牌 | `EXTRAS_VERSION`（换 tar 内容必递增，见 §4；现役 `20261001-drop-meow-launcher`，值以 `assets-digests.txt` 为准） |
+| 令牌 | `EXTRAS_VERSION`（换 tar 内容必递增，见 §4；现役 `20261228-overlay-cleanup`，值以 `assets-digests.txt` 为准） |
 | natives | 世代号紧跟基名：`liblwjgl_343{,_opengl,_stb}.so`（同扁平目录）；`liblwjgl_343.so` 含 F2 对齐 clamp（`posix_memalign` alignment `< sizeof(void*)` 的 musl 修复）并链 libffi 3.8.3 |
 | 兼容面 | overlay-3.4.3 的 **5 个 3.4.x 兼容 shim**（§3） |
 | 工具 | `tools/lwjgl/`：`build_lwjgl_jar.sh` / `build_lwjgl_natives.sh` / `gen_glcap.py` / `build_libffi.sh` / `install_natives.sh` / `pack_extras.py` / `mc_lwjgl_compat_check.py` / `build_lwjgl_vma.sh` / `build_lwjgl_core_aligned_alloc_fix.sh` / `rebuild_for_meowcraft.sh` |
@@ -67,7 +67,7 @@
 
 1. **natives 必须随包**：平台在安装时对每个随包 native 打 fs-verity 签名；运行时写入 el1/el2 数据区的文件无签名 ⇒ dlopen EINVAL（[`bisheng-hnp-trial.md`](../../90-archive/analysis/supply-chain/bisheng-hnp-trial.md) 实证）。native 放随包目录（`meowlwjgls/libs/arm64-v8a/`，经 meowjre 隔离空间），靠世代号紧跟基名 + nameMapper 区分。
 2. **classpath 只能有一份 lwjgl jar**：`-cp "<dir>/*"` 会把目录内所有 jar 上路径；staging 后必须只留一份（`lwjglClasspathOk` 兜底）。
-3. **存储**：`lwjgl-3.4.3.jar` 12,953,332 B + 3 个 native（约 1.2 MB）；压缩 tar 12,403,320 B（含 ASM 9.9.1 五件）。
+3. **存储**：`lwjgl-3.4.3.jar` 12,952,651 B + 3 个 native（约 1.2 MB）；压缩 tar 12,402,534 B（含 ASM 9.9.1 五件）。
 4. **桥 ABI**：3.4.x stub 新增的 IME/preedit 三方法用 Java-only 实现（镜像 `glfwSetDropCallback`），`libmeowcraftbridge.so` 无需改动。
 5. `libmeowcraftbridge.so` 的 `System.loadLibrary("meowcraftbridge")` 在单代下一致。
 
