@@ -34,19 +34,19 @@
 | [`jvm-step1.md`](analysis/launch/jvm-step1.md) | Step1：JLI_Launch 在 app 进程内起 JVM（三层平台限制破解） | 已被 `00-current/现状基线.md` 概括 |
 | [`pojav桥启动.md`](analysis/launch/pojav桥启动.md) | Pojav 桥把 MC 1.21.10 跑通到画面（双 native 链坑、黑箱 so 情报） | 已被 `pojavexec-war/` 与 `00-current/` 取代 |
 | [`清理杂项-2026-09-07.md`](analysis/project/清理杂项-2026-09-07.md) | 2026-09-07 清理快照（孤儿代码/后端定案） | 已被 `00-current/现状基线.md` 取代 |
-| [`输入延迟调查证据.md`](analysis/input/输入延迟调查证据.md) | 输入/帧率延迟逐条证据（§一~§七，含 hitrace） | 结论已收敛到 `../20-design/input/输入-总览.md` 与 `../20-design/render/渲染链-结论.md` |
+| [`输入延迟调查证据.md`](analysis/input/输入延迟调查证据.md) | 输入/帧率延迟逐条证据（§一~§七，含 hitrace） | 结论已收敛到 `../20-design/input/输入-总览.md` 与 `../20-design/render/gl-common/渲染链-结论.md` |
 | [`pojavexec-war/`](analysis/launch/pojavexec-war) | pojavexec 大战全档案（01-16：源码测绘/契约/M0-M3/输入/IME/摘 homl/改名） | 功能已落地，见 `00-current/现状基线.md` |
-| [`渲染迁移评估/`](analysis/render/渲染迁移评估) | SurfaceHolder 迁移评估原始情报（01 渲染链测绘 / 02 文档 / 03 SDK 头 / 04 阶段A备用 / 05 OpenGTX） | 结论已收敛到 `../20-design/render/渲染链-结论.md` |
+| [`渲染迁移评估/`](analysis/render/渲染迁移评估) | SurfaceHolder 迁移评估原始情报（01 渲染链测绘 / 02 文档 / 03 SDK 头 / 04 阶段A备用 / 05 OpenGTX） | 结论已收敛到 `../20-design/render/gl-common/渲染链-结论.md` |
 | [`触屏输入/`](analysis/input/触屏输入) | 触屏输入专题（触屏当鼠标 / 虚拟按键 / 排除区与 native 桥 / 设置独立文件 / 键位 / 两轮复核与四类坑） | 结论已收敛到 `../20-design/input/输入-总览.md` §2.3/§2.4/§2.5 |
 | [`架构决策与踩坑-历史章节.md`](analysis/project/架构决策与踩坑-历史章节.md) | 早期章节（Step0 native 骨架 / 独立窗口雏形 / JRE 内嵌与 JLI_Launch / glthread 负项） | 现役决策见 `../20-design/launch/决策与不变量.md` |
 | [`自研收编-总览与交接.md`](analysis/project/自研收编-总览与交接.md) | 收编自研路线 + 交接（含 launcher.jar 战役） | 方案 A「`MeowLauncher` 退役」后整体作废 |
 | [`launcher净室-设计.md`](analysis/project/launcher净室-设计.md) | 净室 `meow.launcher`（替换 Pojav 派生 `launcher.jar`） | `MeowLauncher`/`MeowClassLoader`/`launcher.jar` 已退役 |
 | [`桌面标准启动链路-对照.md`](analysis/launch/桌面标准启动链路-对照.md) | 桌面正常启动基线（1.21.10 实证） | 结论已并入 `../20-design/launch/启动链-总览.md` §0.4 |
 | [`classpath形态-真树与平铺-决策情报.md`](analysis/launch/classpath形态-真树与平铺-决策情报.md) | 三态 classpath 的机制决策情报 | 结论已并入 `../20-design/launch/启动链-总览.md` §0 与 `决策与不变量.md` §0.3 |
-| [`多JRE共存-方案.md`](analysis/launch/多JRE共存-方案.md) / [`安装期JVM载体-调研.md`](analysis/launch/安装期JVM载体-调研.md) | 多 JRE 共存 / 安装期无窗 JVM 载体 | 结论已并入 `../20-design/launch/环境与载体.md` |
-| [`原版安装-方案.md`](analysis/launch/原版安装-方案.md) / [`Fabric安装-方案.md`](analysis/launch/Fabric安装-方案.md) / [`Forge-1.13至1.20.1-安装实施方案.md`](analysis/launch/Forge-1.13至1.20.1-安装实施方案.md) | 原版 / Fabric / Forge 安装实施记录 | 结论已并入 `../20-design/launch/安装链-总览.md` |
+| [`多JRE共存-方案.md`](analysis/launch/多JRE共存-方案.md) / [`安装期JVM载体-调研.md`](analysis/launch/安装期JVM载体-调研.md) | 多 JRE 共存 / 安装期无窗 JVM 载体 | 结论已并入 `../20-design/runtime/环境与载体-方案.md` |
+| [`原版安装-方案.md`](analysis/launch/原版安装-方案.md) / [`Fabric安装-方案.md`](analysis/launch/Fabric安装-方案.md) / [`Forge-1.13至1.20.1-安装实施方案.md`](analysis/launch/Forge-1.13至1.20.1-安装实施方案.md) | 原版 / Fabric / Forge 安装实施记录 | 结论已并入 `../20-design/install/安装链-总览.md` |
 | [`Forge支持-改动方案.md`](analysis/launch/Forge支持-改动方案.md) / [`Fabric支持-改动方案.md`](analysis/launch/Fabric支持-改动方案.md) / [`NeoForge支持-改动方案.md`](analysis/launch/NeoForge支持-改动方案.md) | 三家 loader 的落地设计草案 | 结论已并入 `../20-design/launch/`（启动链 / 安装链 / 决策与不变量） |
-| [`Vulkan后端-跟进与结案.md`](analysis/render/Vulkan后端-跟进与结案.md) | MC 26.2+ 原生 Vulkan 后端取证（**当时结论 BLOCKED，已被推翻**） | 现役机制见 `../20-design/render/Vulkan后端-实现与原理.md`、取证见 `analysis/render/Vulkan后端-取证存档.md` |
+| [`Vulkan后端-跟进与结案.md`](analysis/render/Vulkan后端-跟进与结案.md) | MC 26.2+ 原生 Vulkan 后端取证（**当时结论 BLOCKED，已被推翻**） | 现役机制见 `../20-design/render/vulkan/后端-机制.md`、取证见 `analysis/render/Vulkan后端-取证存档.md` |
 | [`LWJGL3单代收敛-决策依据.md`](analysis/lwjgl/LWJGL3单代收敛-决策依据.md) | 现代 LWJGL 两代→单代的成员级判据与 5 个 shim | 已并入 `../20-design/lwjgl/LWJGL3世代管理-方案.md` §3 |
 | [`hmcl.md`](research/hmcl.md) | HMCL 深度分析（旧类名体系 `Version`/`DefaultLauncher`） | 总览已并入 `research/hmcl-存储模型.md` §12 |
 | [`launcher-rebuild.md`](analysis/project/launcher-rebuild.md) | `launcher.jar` 自编重建（Pojav 派生） | `launcher.jar` 随方案 A 退役（净室 `meow.launcher` 亦退役） |

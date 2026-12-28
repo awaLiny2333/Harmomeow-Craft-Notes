@@ -37,7 +37,7 @@
 
 ## 5. 当前验收与边界
 
-- 已验矩阵（2in1 + 手机：1.16.5 / legacy / 1.7.10 OptiFine / 1.20.6 core 等；另 26.1 / 26.1.2 用户实机；**1.13 / 1.14 / 1.15 GL4ES 用户实机〔2in1〕**）与仍待验项以 `现状基线.md` §5 第 26 条为准；1.15.x/1.16.x 的 2in1/tablet 自动档走 OpenGLv4 compat（见 [`1.16.5-QUADS与Sodium-修复.md`](../gl-common/1.16.5-QUADS与Sodium-修复.md)）。
+- 验收矩阵与未验面以 `现状基线.md` §5 第 26 条为准；1.15.x/1.16.x 的 2in1/tablet 自动档走 OpenGLv4 compat（见 [`1.16.5-QUADS与Sodium-修复.md`](../gl-common/1.16.5-QUADS与Sodium-修复.md)）。
 - **GL4ES 支持面、26.2 失败与 ≥26.3 路径**见 [`版本支持边界.md`](../../../00-current/版本支持边界.md) 与 [`已知限制与待解.md`](../../../00-current/已知限制与待解.md) §C19/§B11。
 - 雾与能力查询相关当前限制：见 `已知限制与待解.md` §C12（OptiFine 平面雾变体）与 §C24（`glGetBooleanv` 未覆盖项）。
 

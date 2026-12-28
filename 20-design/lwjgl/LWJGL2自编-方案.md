@@ -1,7 +1,7 @@
 # LWJGL2 legacy 自编（MC 1.6.x–1.12.2）
 
 > 范围：legacy LWJGL2（`org.lwjgl.*`，MC 1.6.x–1.12.2）的 OHOS native **`liblwjgl.so`**；只编 native，MC 的 `lwjgl-2.9.x.jar` 不改。
-> 权威：名称/状态/验收见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 9 条与 §5 第 20 条；版本窗口见 [`版本支持边界.md`](../../00-current/版本支持边界.md)。工具/操作与复现见主仓 `tools/lwjgl2/README.md`。
+> 权威：名称/状态/验收见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 9、20、49 条；版本窗口见 [`版本支持边界.md`](../../00-current/版本支持边界.md)。工具/操作与复现见主仓 `tools/lwjgl2/README.md`。
 > 分析背景（归档，非当前事实）：[`LWJGL2-legacy适配-复盘.md`](../../90-archive/analysis/lwjgl/LWJGL2-legacy适配-复盘.md)。
 
 ## 0. 关键事实
@@ -10,7 +10,7 @@
 - **JNI_VERSION=19** 跨 2.9.0–2.9.4（含 nightly）一致，JNI 符号名跨代稳定 ⇒ 一份 native 服务 MC 1.6.x–1.12.2（1.6.x/1.7.10 = 2.9.0/2.9.1；1.8.9/1.12.2 = 2.9.2/2.9.4）。
 - 上游源码 `ref/lwjgl` 独立 clone，钉在 `2df01dd7`（`lwjgl2.9.3-19-g2df01dd7`）；唯一源码补丁 `tools/lwjgl2/patches/0001-generator-filer-bypass.patch`（JDK9+ `JavacFiler` 绕行），并在 `.gitignore` 加 `/bin-meow`、`/src/hdrs-meow`（`src/generated`、`src/native/generated` 是上游本来忽略的）。
 - **生成代码不在库**：`src/native/generated/opengl/*.c` 与 JNI 头必须构建前由 generator 产出。
-- `isLegacyLwjgl()` 按 `org.lwjgl.lwjgl:` 前缀（并遵守 rules）识别 legacy；启动走 `minecraftArguments` + 自补 `-cp`，并设 `org.lwjgl.util.Debug=false`；GL 走自编 `libgl4es.so`（默认 `gl4es`）。
+- `isLegacyLwjgl()` 按 `org.lwjgl.lwjgl:` 前缀（并遵守 rules）识别 legacy；启动走 `minecraftArguments` + 自补 `-cp`；`org.lwjgl.util.Debug` **默认不设**（LWJGL2 缺省 false；启动器不显式注入；不要补固定 `=false`——会覆盖排障 `=true`；legacy 不得设 `true`，见 §3）；GL 走自编 `libgl4es.so`（默认 `gl4es`）。
 
 ## 1. 构建链
 
@@ -56,7 +56,7 @@
 | 事件泵 | `LinuxDisplay.processEvents`：事件先 `mouse.filterEvent`/`keyboard.filterEvent` 再 display switch；`close_requested` 只由 `ClientMessage`(format 32, data0==delete_atom) 置位 |
 | 焦点 | `isActive() = focused \|\| isLegacyFullscreen()`；`focused` 只在 FocusIn 置 true（`checkInput` 对 `parent==null` 早退）⇒ **窗口每次重建后必须补发 FocusIn**（含全屏 destroy+create） |
 | 全屏 | 尺寸来自 `createWindow` 的 `mode.getWidth()`；全屏时 resize 通知被抑制（`Display.java:652`）；`initial_mode` 是 `final`（冻结） |
-| 启动尺寸 | **首帧有效真实客户区也必须发 `ConfigureNotify`**（2026-12-27 修）：MC 启动按 `options.txt` `overrideWidth/Height`（如 640×332）或默认尺寸设 Display，若 native 只 latch 不发事件，Display 停在旧尺寸，画面只占窗口左下角，直到用户 resize。`nNextEvent` 对首次真实尺寸发事件（`nPending` 同步计数）⇒ MC 首 tick `Display.wasResized() → resize(w,h)` 铺满；与 SDL3 26.3+ 初始 `SDL_EVENT_WINDOW_RESIZED` 同思路；不改 `options.txt`、不弹提醒。 |
+| 启动尺寸 | **首帧有效真实客户区也必须发 `ConfigureNotify`**：MC 启动按 `options.txt` `overrideWidth/Height`（如 640×332）或默认尺寸设 Display；只 latch 不发事件会让 Display 停在旧尺寸，画面只占窗口左下角直到手动 resize。`nNextEvent` 对首次有效真实尺寸发事件（`nPending` 同步计数）⇒ MC 首 tick `Display.wasResized() → resize(w,h)` 采用真实尺寸；不改 `options.txt`、不弹提醒；全屏尺寸仍来自 `DisplayMode`。验收与未验面见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 49 条。 |
 | 指针抓取 | `updatePointerGrab()` 全屏也 grab；隐藏光标只在 `shouldGrab()`（`Mouse.isGrabbed`）⇒ 指针锁/隐藏只跟 `Mouse.isGrabbed()`，不跟全屏；`nGrabPointer`/`nUngrabPointer` 不写 `grabbing`（每帧镜像唯一拥有） |
 | 上下文销毁 | `releaseContext()` 清 caps 后 `destroy()` 会 `glGetError()` ⇒ native `nIsCurrent` 必须随之变 false（`nReleaseCurrentContext` 清） |
 | 尺寸镜像 | 共享块的 `width/height` 归桥所有；native 不写（仅 `≤0` 的初始补齐除外）；写了会触发桥重建 surface → 闪 |
@@ -65,7 +65,7 @@
 | 文本输入整链 | 物理键只发 KEY（`preImeKey`，供按键绑定）；字符只经隐形 IME `onChange → sendImeChars`（单源）；可打印键路径不补发字符。Esc 无条件 `sendImeKey(GLFW_KEY_ESCAPE)`（`cancelImeByEsc` 只去激活）。Tab / F 行由窗口级 native 按键 filter 接管（见 [`输入-总览.md`](../input/输入-总览.md) §2.1） |
 | 共享上下文 | `SharedDrawable` → `DrawableGL.createSharedContext()` → `new ContextGL(peer_info, attribs, context)`；`nCreate(peer_handle, attribs, shared_context_handle)`。桥导出 `meowCreateSharedContext(share)` / `meowMakeCurrentFor(window, handle)` / `meowDestroySharedContext(handle)`；每上下文各自 surface（次级 1×1 pbuffer，次级 `meowSwapBuffers` 忽略）；make-current 失败抛 `LWJGLException`；每线程记录当前上下文（`t_current_ctx`）；gl4es 每 EGL 上下文隔离 `glstate`（桥每次成功 `eglMakeCurrent` 后经 `dlsym` 调 `meow_gl4es_bind`）。策略：默认允许（`MEOW_ALLOW_SHARED_CTX` 未设/`1`），`0`/`false` 拒绝；另有硬门 —— per-context hook 三态非 `PRESENT` 时 `meowCreateSharedContext` 无条件拒绝。详见 [`运行时环境变量.md`](../../00-current/运行时环境变量.md) §1 与 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) C11/C13/C15 |
 | GL 错误上报 | legacy **默认静默**：`nMakeCurrent` 首次调用时 `setenv("LIBGL_NOERROR","1",1)`（gl4es 只在 `initialize_gl4es()` 读一次，须抢在其前；只影响 legacy，共享桥仍为 LWJGL3/26.x 设 `LIBGL_NOERROR=0`）。深挖 GL 错误时设 `MEOW_LWJGL2_GLERRORS=1` 跳过该设置，MC 的 `########## GL ERROR ##########` 重新出现。代价 = 同时隐藏真正由 `glGetError` 上报的错误 |
-| Debug 开关 | `org.lwjgl.util.Debug=false` 对 legacy 必须成立：`Display.swapBuffers()` 交换前的 `if (LWJGLUtil.DEBUG) drawable.checkGLError()` 会把 gl4es 固定管线模拟留下的良性 GL 错误变成致命 `OpenGLException: Invalid operation (1282)` |
+| Debug 开关 | 默认不设；LWJGL2 缺省 false；启动器不显式注入；**不要补固定 `=false`**（会覆盖排障 `=true`）；**legacy 不得设 `true`**：`Display.swapBuffers()` 交换前的 `if (LWJGLUtil.DEBUG) drawable.checkGLError()` 会把 gl4es 固定管线模拟留下的良性 GL 错误变成致命 `OpenGLException: Invalid operation (1282)` |
 | DirectBuffer | JNI `GetDirectBufferCapacity` 返回**元素数**（不是字节数）；按元素数处理 |
 | native 加载时序 | `Sys.<clinit>` 先于 `createImplementation` 载 native（`Sys.java:112`）⇒ native 必须最先可用 |
 
@@ -75,17 +75,17 @@
   - `MEOW_LWJGL2_GL`：覆盖 GL provider（默认 `libgl4es.so`）。
   - `MEOW_LWJGL2_GLERRORS`：设 `1` = 恢复 gl4es 的 GL 错误上报（默认静默，见 §3 GL 错误上报）。
   - `MEOW_LWJGL2_VERBOSE`：设 `1` = 打开 native 的 `fullscreen -> N` / `pointer lock -> N` 状态翻转日志。
-- 应用级：`MEOW_ALLOW_SHARED_CTX`（共享上下文开关，默认允许；见 §3 与 `运行时环境变量.md` §1）；legacy 启动参数 `org.lwjgl.util.Debug=false`；legacy 的 `-Dmeow.screen.w/h`（窗口所在显示器尺寸，优先 `WindowProperties.displayId → getDisplayByIdSync`，回退默认显示器）。
+- 应用级：`MEOW_ALLOW_SHARED_CTX`（共享上下文开关，默认允许；见 §3 与 `运行时环境变量.md` §1）；legacy 不注入 `org.lwjgl.util.Debug`（默认不设，LWJGL2 缺省 false；见 §3 Debug 开关）；legacy 的 `-Dmeow.screen.w/h`（窗口所在显示器尺寸，优先 `WindowProperties.displayId → getDisplayByIdSync`，回退默认显示器）。
 
 ## 5. 已知边界
 
 - **全屏期间显示器尺寸变化不跟随**：`initial_mode` 是 `final`，且 MC 自己的 fullscreen 标志跳过 `Display.wasResized()` 的 resize 检查；与 LWJGL3/SDL 路径不同（后者可跟随）。详见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 20 条 caveat ②。多显示器仅 A 档（按窗口所在显示器取尺寸）；`win.on('displayIdChange')` 实时镜像（B 档）与 JNI 自愈 `current_mode`（C 档）未做。
-- **启动尺寸已修（2026-12-27）**：原「首次 surface 尺寸只 latch、不发 ConfigureNotify」会让 legacy 在 `options.txt` override 与窗口不一致时只画左下角；现首帧即发（见 §3 启动尺寸）；1.12.2-OptiFine / 1.7.10 实机全窗口；legacy 全屏往返/多显示器未复测。
+- **启动尺寸**：契约见 §3；验收与未验面见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 49 条。
 - **AWT**：`LinuxSysImplementation` 静态块含 `Toolkit.getDefaultToolkit()`（无 X11 下风险）与 `System.loadLibrary("jawt")`（try/catch 吞）；对策 = `-Djava.awt.headless=true` 或 overlay 影子类替换 `org.lwjgl.LinuxSysImplementation`。当前支持版本不走 AWT 错误路径。
 - **1.7.10 主菜单**偶发局部一帧闪（当前接受的已知边界）。
 - **共享上下文兜底**：`MEOW_ALLOW_SHARED_CTX=0/false` 或 per-context hook 非 `PRESENT` 时拒绝共享上下文 ⇒ FML 1.7.10 在 `SplashProgress.java:199` 致命（详见 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) C11）。
 - **启动期良性 cppcrash 判读**：OHOS 每次启动可能固定产一个 cppcrash（pc 在 JIT rwx 匿名段、现场无 `liblwjgl.so`）；真崩溃判据 = pc 落在对应 so 的 r-x 段并带函数名。`-XX:ErrorFile=` 可写 hs_err；**绝不要**加 `-XX:-UseSignalChaining`（OHOS 预装 SIGSEGV handler → JVM 启动即死）。
-- 验收状态与限制登记：[`现状基线.md`](../../00-current/现状基线.md) §5 第 8、9、20 条、[`已知限制与待解.md`](../../00-current/已知限制与待解.md) C11。
+- 验收状态与限制登记：[`现状基线.md`](../../00-current/现状基线.md) §5 第 8、9、20、49 条、[`已知限制与待解.md`](../../00-current/已知限制与待解.md) C11。
 
 ## 6. 输入与事件契约
 
@@ -103,7 +103,7 @@
 
 ## 7. 指针
 
-- 工具/操作手册/踩坑 1–17/复现：主仓 `tools/lwjgl2/README.md`。
-- 版本与支持面：[`版本支持边界.md`](../../00-current/版本支持边界.md)；状态：[`现状基线.md`](../../00-current/现状基线.md) §5 第 9 条。
+- 工具/操作手册/踩坑 1–18/复现：主仓 `tools/lwjgl2/README.md`。
+- 版本与支持面：[`版本支持边界.md`](../../00-current/版本支持边界.md)；状态：[`现状基线.md`](../../00-current/现状基线.md) §5 第 9、49 条。
 - 共享上下文与 FML splash：[`已知限制与待解.md`](../../00-current/已知限制与待解.md) C11；[`Forge-splash-崩溃根因与共享上下文修复.md`](../../90-archive/analysis/launch/Forge-splash-崩溃根因与共享上下文修复.md)。
 - 分析背景（归档，非当前事实）：[`LWJGL2-legacy适配-复盘.md`](../../90-archive/analysis/lwjgl/LWJGL2-legacy适配-复盘.md)、[`LWJGL2自编-方案.md`（归档版本）](../../90-archive/analysis/lwjgl/LWJGL2自编-方案.md)。

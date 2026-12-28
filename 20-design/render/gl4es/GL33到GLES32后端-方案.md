@@ -67,7 +67,7 @@ Mesa ES 前端 → libgallium-25.0.1 → Zink → Vulkan → Maleoon 916
 - `mc_remap_block_bindings()`：按 UBO 块名统一各 stage 的 `layout(binding=)`；
 - `mc_remap_opaque_bindings()`：对不透明采样器按名统一 `layout(binding=)`；表满则不改（fail-safe）。
 
-**已验证**：`#moj_import` 已由 MC 展开；译文 UBO 块名/采样器名/普通 uniform 名逐名保留（SPIRV-Cross 只改 UBO 实例名为 `_NN`）；1.17.1–1.21.11 样例 726/726 翻译成功；真机 ES 3.2 编译+链接 OK，按名解析可查。
+**覆盖事实**：`#moj_import` 由 MC 展开；译文 UBO 块名/采样器名/普通 uniform 名逐名保留（SPIRV-Cross 只改 UBO 实例名为 `_NN`）；1.17.1–1.21.11 样例 726/726 翻译成功；ES 3.2 编译+链接后按名解析可查。
 
 ## 5. 名字 / 位置映射
 
@@ -99,8 +99,7 @@ per-program 表：`attrs[]`（name→location）、`varyings[]`（vsh out / fsh 
 
 ## 8. 当前验收与边界
 
-- **已验**：2in1 与手机（HUAWEI Mate XT）各 1.17.1 / 1.19.4 / 1.20.6 / 1.21.10 可进世界；26.1 / 26.1.2 用户实机 GL4ES core 可正常进世界游玩；26.2 同路径启动期 Render 线程 SIGSEGV（未进入世界）。验收状态以 `现状基线.md` §5 第 26 条为准。
-- **未验 / 限制**：1.18.x、1.20.x 与 1.21.x 其余（含 1.21.11）、26.1.1 未验；性能未测；**GL4ES 支持 1.17–26.1；26.2 起不在支持面**（§C19）。
+- **验收矩阵与未验面**：见 `现状基线.md` §5 第 26 条与 `已知限制与待解.md` §C8 / §C19。**GL4ES 支持 1.17–26.1；26.2 起不在支持面**。
 - **残留风险**：`DEPTH_COMPONENT32F` 仅在 Mate XT / MateBook Fold 两台上被证可作渲染目标；若遇不接受的驱动，退路 = 把 FLOAT 映射换成 `DEPTH24_STENCIL8`（同映射表）。采样器重编号依赖 MC 自行 `glUniform1i` 绑定（低风险）；绑定表满则不改（fail-safe）。
 - **入口缺口（在册）**：`meowcore_GetProcAddress` 只按裸名查包装表 / `dlsym(libGLESv3.so)`，都不中即返回**空操作**（永不 NULL）⇒ 未包装且设备只导出 `…EXT` 的入口会静默失效；`glBufferStorage`（被不报 `ARB_buffer_storage` 挡住）、`glGetQueryObjectiv/i64v`（被 `ARB_timer_query` 门住）当前不触发；`glGetTexImage` 为纯 no-op（未证被调用）；`glEnable/glDisable` 表外桌面 cap 会透传（≥1.21.9 可能被 MC 的 `glGetError` 抓到）；详见 [`已知限制与待解.md`](../../../00-current/已知限制与待解.md) §I。
 - **MC 资源侧现象**：1.21.10 的 `Couldn't find source for VERTEX/FRAGMENT shader (minecraft:core/position_tex_color)` 对应源在 jar 中完整，不归本后端。

@@ -1,6 +1,6 @@
 # 技术资产溯源总表（Master Provenance）
 
-> 当前资产总表：随包件与自编件的**来源 / 分级 / 收编状态 / 构建入口**（支持窗口 MC **1.6.x – 26.4**）。
+> 当前资产总表：随包件与自编件的**来源 / 分级 / 收编状态 / 构建入口**（支持窗口 MC **1.6.x – 26.4.x**，含 26.4.1）。
 > 逐 so 名录见 [`per-so-catalog.md`](per-so-catalog.md)；完整 SBOM / 校验和以 [`assets-digests.txt`](assets-digests.txt) 为唯一台账，本文当前哈希与其一致。
 > 范围：除用户游戏目录（`stuffs/.minecraft`）外的全部随包 / 自研资产。历史分析与原表取证见 [archive: provenance-master.md](../90-archive/analysis/supply-chain/provenance-master.md)。
 > **血统声明**：Pojav / Amethyst / HOML-HomoLauncher 血统已全部清除；`ref/PojavLauncher_iOS`、`ref/Amethyst-Android` 仅作工作区外部参照，不入仓库、不随包。
@@ -30,7 +30,7 @@
 | `lwjgl-3.4.3.jar` | `tools/lwjgl/build_lwjgl_jar.sh` + `pack_extras.py` | 官方 LWJGL 8 模块（Maven，`.sha1` 校验）+ 自研净室 overlay（含 `deltas/overlay-3.4.3` 的 5 个 3.4.x 兼容 shim）→ 现代单代，服务 1.13–26.x |
 | `liblwjgl_343{,_opengl,_stb}.so` | `tools/lwjgl/build_lwjgl_natives.sh` + `install_natives.sh` | `ref/lwjgl3` @3.4.3 交叉编译；core 链 libffi 3.8.3 + F2 `__aligned_alloc` 对齐 clamp；世代号紧跟基名 |
 | `liblwjgl_vma.so` | `tools/lwjgl/build_lwjgl_vma.sh` | VMA 自编（release 纯净件；`--diagnostic` 不随包）；tag `common` |
-| `liblwjgl.so` | `tools/lwjgl2/`（`generate_sources.sh` + `build_lwjgl2_meow.sh`） | legacy LWJGL2 native 净室重编（JNI_VERSION=19，一份服务 1.6.x–1.12.2；GL→gl4es） |
+| `liblwjgl.so` | `tools/lwjgl2/`（`generate_sources.sh` + `build_lwjgl2_meow.sh`） | legacy LWJGL2 native 净室重编（JNI_VERSION=19，一份服务 1.6.x–1.12.2；GL→gl4es）；当前随包件 `be9e894b…`（323,352 B；2026-12-27 初始客户区尺寸修复后重编，**未重跑 3× 可复现校验**；旧 `73ac4aa8…` 为历史） |
 | `liblwjgl_tinyfd.so` | `tools/lwjgl/build_lwjgl_natives.sh` | LWJGL tinyfd（gen-agnostic，tag `common`；MC 26.x eager load） |
 | `libgl4es.so` | `tools/gl4es/`（`--delta deltas/glcore`） | gl4es v1.1.7 OHOS 自编：≤1.16 / legacy FPE + 1.17–26.1 GL3 core 后端（`MEOW_GL3`；26.2+ 不在支持面）；24 位深度、QUADS 静态 EBO、`GL_TEXTURE_MAX_LEVEL` / mipmap、`glGetBooleanv` 能力查询、FPE `GL_RENDERER` 品牌化 |
 | `libSDL3.so` | `tools/sdl/`（`build_sdl_meow.sh` + `patch_sdl_ohos.py`） | SDL fork `release-3.4.22` + 自研 `ohos` 视频 / 鼠标驱动 + Vulkan WSI；服务 ≥26.3 |

@@ -12,8 +12,8 @@
 - **Forge 支持面 = MC 1.7–1.20.1**（政策裁决：≥1.20.2 交给 NeoForge）。
   - **应用内安装**：1.7–1.12.2 走**零 JVM** 链（legacy ≤1.8.9 解包 `install`+`versionInfo`；1.12.2 `spec:0` + 0 processor 纯复制）；**1.13–1.20.1** 走 **processor 链**（`installForgeNewVersion` + `common/data/ForgeNewInstaller.ets`）。
   - **启动侧**：1.13–1.20.1 的 Forge 实例（含外部创建）可识别并启动；1.7–1.12.2 走 LaunchWrapper + Java 8 legacy 套（见 [`启动链-总览.md`](../launch/启动链-总览.md) §2）。
-- **③ 代（`ForgeBootstrap`，1.20.3+）**：**政策上范围外**，但**不是技术必然**——直启加载器主类后 ③ 代启动侧当前可用（见 §5.4 与现状基线 §5 第 28 条）；**应用内安装未适配**（③ 代另有 `hideExtract` / `serverJarPath` / `path` 带 `:shim` 等形态差异，安装链按 ①② 代建模）。
-- **1.20.2–1.20.4**：**已补样**（1.20.3 / 1.20.4 真 installer 取证），**不写入支持面**；②→③ 切点 = **1.20.2 → 1.20.3**（1.20.2 主类为 `net.minecraftforge.bootstrap.BootstrapLauncher`，不在 `REAL_CLASSPATH_MAIN_CLASSES`；1.20.3+ 才是 `net.minecraftforge.bootstrap.ForgeBootstrap`）。
+- **③ 代（`ForgeBootstrap`，1.20.3+）**：**政策上范围外**，但**不是技术必然**——直启加载器主类后 ③ 代启动侧可用（验收见 §5.4 与现状基线 §5 第 28 条）；**应用内安装未适配**（③ 代另有 `hideExtract` / `serverJarPath` / `path` 带 `:shim` 等形态差异，安装链按 ①② 代建模）。
+- **1.20.2–1.20.4**：**不写入支持面**；②→③ 切点 = **1.20.2 → 1.20.3**（1.20.2 主类为 `net.minecraftforge.bootstrap.BootstrapLauncher`，不在 `REAL_CLASSPATH_MAIN_CLASSES`；1.20.3+ 才是 `net.minecraftforge.bootstrap.ForgeBootstrap`）。
 - **独立 OptiFine**（无 Forge / 无 LiteLoader）不在支持范围；`launchWrapperOptifineOrder` 的"丢 `optifine:launchwrapper-of`、OptiFine 置末"只在 Forge / LiteLoader 与 OptiFine 共存前提下成立（见 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) §J4）。
 - **安装写入边界**：只写 `versions/<id>/**` 与共享 `libraries/**`（+ assets）；不写 `launcher_profiles.json`、不留 installer / `install_profile.json`、不写我们的私有状态到游戏目录（[`游戏目录兼容性-契约.md`](../storage/游戏目录兼容性-契约.md) §2）。
 
@@ -65,7 +65,7 @@
 - **产物齐备（`PATCHED` 断言）才写清单**；失败/半装只清本实例目录；共享库区不回滚（与 HMCL 同款）。
 - **内嵌 `maven/**` 解包（1.13–1.16.5 必需）**：主制品 `net.minecraftforge:forge:<ver>` 与 `:universal` 的 `url` 为空（会穿透到缺省仓 404），必须取自 installer 内嵌 `maven/`（① 代恒 7 条 = 5 目录项 + 主制品 + `:universal`），靠"目标已存在即跳过"接住；**在库下载之前**完成。
 - **`outputs` 幂等**：`outputs` 形态是**对象** `{输出路径: sha1}`：展开后逐项比 sha1 → **全部命中且非空 ⇒ 整条 processor 跳过**；不符 ⇒ **先删产物再抛**。判据以 sha1 为主，**仅 `.jar`** 不符时退化为「ZIP 结构可读 + 条目完整」（对齐 HMCL：processor 动态生成的 jar 在 deflate 实现不同的沙箱里 sha1 必然不符；非 `.jar` 不降级）。
-- **`-DmergeModules` 按名补库**：`resolveMergeModuleEntries` 把文件名解析成同 artifact 的已声明库；**Forge 安装链不补下缺件**（只 warn；1.20.1 已验证不需要 `jna-5.10.0` 也能启动；1.17.1 真件有 `jna-platform-58.0.jar` 拼写异常）⇒ 见 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) §J1。
+- **`-DmergeModules` 按名补库**：`resolveMergeModuleEntries` 把文件名解析成同 artifact 的已声明库；**Forge 安装链不补下缺件**（只 warn；1.17.1 真件有 `jna-platform-58.0.jar` 拼写异常）⇒ 见 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) §J1。
 - **`DOWNLOAD_MOJMAPS`**：② 代（1.17.1+）client 侧 processor 里有 installertools 的 `--task DOWNLOAD_MOJMAPS`；该工具硬编码 `launchermeta.mojang.com`、在工具内自建 HTTP ⇒ 镜像/源切换无效（**不可镜像**）。当前照原样当 processor 执行（用户网络可达；降级为健壮性改进，见 §J2）。
 - **`PATCHED` 落共享库区且失败不回滚**（与 HMCL 同款，靠幂等续跑）。
 - **工具日志落盘**：工具 stdio 归档到 `<workDir>/logs/<序号>-<label>.log`，错误消息带 `log=<路径>` + 有界摘录（`TOOL_LOG_EXCERPT_MAX=600`）；UI 现用 `.maxLines(1)` + ellipsis ⇒ 展示截断（仅展示层问题，见 §J3）。
@@ -151,7 +151,7 @@
 - **classpath 形态判据**从 loader 名收敛到 **启动形态主类**（`MinecraftLauncher.needsRealClasspath` + `LaunchContract.REAL_CLASSPATH_MAIN_CLASSES`：`cpw.mods.modlauncher.Launcher`、`cpw.mods.bootstraplauncher.BootstrapLauncher`、`net.minecraftforge.bootstrap.ForgeBootstrap`、`net.neoforged.fml.startup.Client`；另有 `loader === neoforge` 兜底）。
 - **真树组装** = `assembleRealTreeClasspath`（按清单顺序逐条绝对路径 + 实例 jar + 继承式实例的基座 client jar），并在真树里对 `-DmergeModules` 点名件按名补入（已存在才补；缺件只 warn，见 §J1）。
 - 平铺目录只以具名件的绝对路径参与（不再以 `<dir>/*` 通配）：随包 LWJGL3 jar、oshi 补丁件（替换而非前置）；`org/lwjgl/*` 仍跳过。
-- 当前不随包 `launcher.jar` / `gson-for-launcher.jar` 桩件，二者不进任何 classpath（见 §5.4）。
+- 历史桩件 `launcher.jar` / `gson-for-launcher.jar` 已不随包；classpath 无自供桩件（见 §5.4）。
 
 ### 5.2 三类形态的机制要点
 
@@ -159,7 +159,7 @@
 
 - FML 的 `LibraryFinder.findLibsPath()` 取 `ClassLoader.getResource("org/objectweb/asm/Opcodes.class")` 得到 **ASM jar 的物理路径**，连续 `getParent()` ×6 当作 `libraries` 根，再拼 `net/minecraftforge/forge/<ver>/forge-<ver>-universal.jar` 只做 `Files.exists` 校验（`FMLCommonLaunchHandler.validatePaths`）。
 - 平铺 staging 目录里 ASM 落在任意深度 ⇒ 上溯 6 级落到别的目录 ⇒ fatal `Missing forge!`（jar 其实在盘上）；FML 不读任何 `-D`、也不扫描 `java.class.path` 找 universal jar。⇒ **① 代不能用平铺目录承载 classpath**（换任何深度的平铺只会错成另一个值）。
-- 该代 json 无 `-p`；`-XX:+IgnoreUnrecognizedVMOptions` + `--add-exports/--add-opens` 在 Java 8 上不阻塞启动（`ModLauncher` 已能正常启动）。
+- 该代 json 无 `-p`；`-XX:+IgnoreUnrecognizedVMOptions` + `--add-exports/--add-opens` 在 Java 8 上不阻塞启动（`ModLauncher` 可正常启动）。
 - 自证日志：`classpath mode=real-tree (entries=N, bytes=M)`；`classpath real-tree: asm=<path> (in-libraries=yes|no)`；`asm=(none) (in-libraries=no)`（warn 级，预兆 `Missing forge!`）。
 
 **B. ② 代（1.17.1–1.20.1）：`-p` 由 json 提供，真树 + 直启**
@@ -168,31 +168,30 @@
 - `-DignoreList` 依赖 `${version_name}.jar` 等于实例 jar 名（`primary_jar_name`）；类路径去重按绝对路径保序，防 `bootstraplauncher` 的 `Duplicate key`。
 - 直启是必需：老 `bootstraplauncher` 的 `module-info` 不导出包，从无名模块反射会 `IllegalAccessException … does not export … to unnamed module`。
 
-**C. ③ 代（≥1.20.3）：模块化撞包机制与当前状态**
+**C. ③ 代（≥1.20.3）：模块化撞包机制**
 
 - 冲突机制（`ForgeBootstrap.selectRuntimeModules` 把 `java.class.path` 上每条非 ModFile、非 bootLayer 的条目当模块候选，模块名取文件名；`resolveAndBind` 同时看到两个导出 `com.mojang.text2speech` 的模块 ⇒ `ResolutionException`）。
-- 当前 classpath 上 `com.mojang.text2speech` 只剩真实库一个提供者（`libraries/com/mojang/text2speech/<v>/text2speech-<v>.jar`），随包 `launcher.jar` 桩件不进任何 classpath ⇒ **该撞包不再可能**。③ 代当前 `ResolutionException` 计数 = 0、可进游戏界面并干净退出（见现状基线 §5 第 28 条）。
-- 已知不命中：① 代 `ModLauncher`（不做模块解析）；② 代 `BootstrapLauncher`（`PackageTracker` 去重）；NeoForge（`launcher.jar` 不进其 classpath）。
+- 历史桩件已不随包，classpath 无自供桩件；`com.mojang.text2speech` 只剩真实库一个提供者（`libraries/com/mojang/text2speech/<v>/text2speech-<v>.jar`）⇒ **该撞包不再可能**（③ 代启动验收见现状基线 §5 第 28 条）。
+- 已知不命中：① 代 `ModLauncher`（不做模块解析）；② 代 `BootstrapLauncher`（`PackageTracker` 去重）；NeoForge（classpath 无自供桩件）。
 - ③ 代的 `Ignored non-exists file: …/forge-<ver>.jar` 来自 FML `validatePaths` 的正常扫描（目录只有 `-client`/`-shim`/`-universal`），非问题。
 - 因此"③ 代范围外"是**政策选择**，不是技术必然；其应用内安装仍未适配（`hideExtract` / `serverJarPath` / `path` 带 `:shim`）。
 
-### 5.3 支持范围与已验证面
+### 5.3 支持范围
 
 - **支持面**：Forge 1.7–1.20.1（启动 + 应用内安装；≤1.12.2 零 JVM，1.13–1.20.1 processor 链）。
-- **启动已验证面**（以 [`现状基线.md`](../../00-current/现状基线.md) §5 第 28 条为准）：**1.16.5**（① 代，Java 8）与 **1.20.1**（② 代，Java 26，真树形态）已进游戏；1.21.1（③ 代）可进游戏界面并干净退出（政策范围外）。**未单独验收**：1.13.2 / 1.14.x / 1.15.x（① 代中段）、1.17.1 / 1.18.2 / 1.19.x（② 代其余）、1.20.2–1.20.4（已补样，不写入支持面）。
+- **验收状态**：各版本段的启动/安装验收与未验面见 [`现状基线.md`](../../00-current/现状基线.md) §5 第 28 条。
 - **边界**：1.17–1.17.1 在 Java 26 上的 `securejarhandler 0.9.54 / 1.0.8` 风险已登记（§C14）；`mergeModules` 缺点名件（§J1）；`DOWNLOAD_MOJMAPS`（§J2）；phone 侧无法装（§4.3）。
 
-### 5.4 随包桩件与 `com.mojang.text2speech`
+### 5.4 历史桩件与 `com.mojang.text2speech`
 
-- 当前不随包 `launcher.jar` / `gson-for-launcher.jar`；classpath 上无我们提供的桩件（`tools/meow-launcher/` 不存在）。
-- 真库才是实际提供者：ArkTS 侧库收集器（`MinecraftLauncher.collectFromJson`）**不跳过** `com.mojang.text2speech`（只跳 `org/lwjgl/*`）⇒ `text2speech-<v>.jar` 进 classpath；1.16.5 / 1.20.1 加载的是真库里的 `NarratorLinux`。
-- 随包 jar 的 `Multi-Release` 不实声明已根治（打包器统一守卫，见 [`决策与不变量.md`](../launch/决策与不变量.md) §21）。
+- 历史桩件 `launcher.jar` / `gson-for-launcher.jar` 已不随包；classpath 无自供桩件（主仓无 `tools/meow-launcher/`）。
+- 真库才是实际提供者：ArkTS 侧库收集器（`MinecraftLauncher.collectFromJson`）**不跳过** `com.mojang.text2speech`（只跳 `org/lwjgl/*`）⇒ `text2speech-<v>.jar` 进 classpath（`NarratorLinux` 等实现来自真库）。
+- 随包 jar 的 `Multi-Release` 不实声明由打包器统一守卫（见 [`决策与不变量.md`](../launch/决策与不变量.md) §21）。
 
 ### 5.5 JRE 档位与 1.17–1.17.1 决策
 
 - `JavaPolicy.requirementFor`：Forge 1.17–1.20.4 → `min 16 / prefer 17`；随包只有 26 与 8 ⇒ 8 被 `min 16` 挡下、**静默落到 26**；HMCL 的 `MODLAUNCHER_8`（1.16.3–1.17.1 + Forge）要求 ≤17 ⇒ 属**偏离 HMCL**。
 - **决策**：**不加 `max 17` 边界**（8 太老、不满足 `min 16`）⇒ 1.17–1.17.1 继续用 26。**将来解法**：若 1.17.x Forge 在 26 上出问题，**补一档 JRE 17**（不是改用 8）。登记于 [`已知限制与待解.md`](../../00-current/已知限制与待解.md) §C14。
-- 1.16.5 已以 Java 8 运行通过（① 代 + Java 8 + LWJGL3）。
 
 ---
 

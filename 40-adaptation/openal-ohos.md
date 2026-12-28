@@ -12,7 +12,7 @@
 
 - 版本：OpenAL Soft **1.24.3**（上游 `ref/openal-soft`，含 1.21–1.25 tag）。
 - 默认后端 **OHAudio**（`BackendList` 中 `ohaudio` 排在 `opensl` 之前）；OpenSL 后端保留作回退，可用 `ALSOFT_DRIVERS=opensl` 强制。
-- 一份 `.so` 服务全部受支持 MC 版本（1.6.x–26.4），无按版本分支。
+- 一份 `.so` 服务全部受支持 MC 版本（1.6.x–26.4.x），无按版本分支。
 - 音频验收：MC 1.21.10 与 26.1.2 音频 / BGM 正常；26.x 的 `CallbackDeviceTracker` 依赖 `ALC_SOFT_system_events`，已导出。
 - 用户 `.minecraft` 零改动。
 
